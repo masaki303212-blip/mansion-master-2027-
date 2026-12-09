@@ -197,3 +197,115 @@
   padding: 6px 8px; border-radius: 7px; background: #eee7ff; margin: 8px 0;
 }
 .quiz-slot-link span { margin-left: auto; }
+
+.challenge-links { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+.challenge-link {
+  display: flex; align-items: center; gap: 9px; color: #fff; border-radius: 13px;
+  padding: 11px 12px; min-height: 65px; position: relative; overflow: hidden; isolation: isolate;
+}
+.challenge-link > span { display: grid; gap: 2px; min-width: 0; margin-right: auto; }
+.challenge-link strong { font-size: 14px; font-weight: 900; line-height: 1.25; }
+.challenge-link small { color: #e4daf6; font-size: 11px; }
+.challenge-link:hover { filter: brightness(1.15); }
+.rush-link {
+  background: linear-gradient(90deg,#091832 16%,#14264c91 73%),url('/assets/rush-arena.webp') right 54% / 100% auto;
+  box-shadow: inset 0 0 0 1px #355f96;
+}
+.rush-link > svg:first-child { color: #88f2ff; }
+.mission-link { background: linear-gradient(123deg,#3b1d4e,#681c57 82%); box-shadow: inset 0 0 0 1px #935a9b; }
+.mission-link > svg:first-child,.mission-link.ready small { color: #ffe39c; }
+.mission-link.ready { box-shadow: inset 0 0 0 1px #f5bd65,0 0 10px #ef8e4b50; }
+.rush-cover {
+  position: relative; display: flex; align-items: center; min-height: 295px; isolation: isolate; overflow: hidden;
+  border-radius: 18px; color: #fff; background: #081a37; border: 1px solid #365381; padding: 22px; margin-bottom: 14px;
+}
+.rush-cover img { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; object-position: center 48%; z-index: -2; animation: arena-zoom .7s both; }
+.rush-cover::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#081936 14%,#081936a9 47%,#08193600 77%); }
+.rush-cover h2 { font: 950 76px/.96 system-ui,sans-serif; letter-spacing: -.09em; margin: 5px 0 9px; color: #baf9ff; text-shadow: 0 0 20px #23a9d765; }
+.rush-cover h2 span { font-size: 29px; letter-spacing: 0; margin-left: 6px; }
+.rush-cover p { color: #e8f4ff; font-size: 12px; }
+.rush-cover p:first-child { color: #93e9ff; font-weight: 850; }
+.rush-cover .button { margin-top: 13px; background: #b0f3ff; color: #142950; border-color: #e0fdff; }
+.rush-record { padding: 11px 15px; display: flex; align-items: center; gap: 12px; }
+.rush-record > strong { margin-right: auto; font-size: 22px; }
+.rush-record > strong small { font-size: 12px; }
+.rush-score { display: flex; gap: 9px; align-items: center; padding: 7px 10px; border-radius: 9px; color: #d5fcff; background: #132952; margin: 8px 0; }
+.rush-score > span { font: 800 12px system-ui,sans-serif; letter-spacing: .09em; }
+.rush-score > strong { font-size: 23px; font-variant-numeric: tabular-nums; }
+.rush-score > b { margin-left: auto; color: #ffe1a0; }
+.rush-play .clock { background: #ddf6ff; padding: 4px 8px; border-radius: 7px; color: #194c71; }
+.rush-play .clock.rush-low { color: #8f193c; background: #ffe0ec; }
+.rush-feedback { border-radius: 8px; padding: 7px 9px; margin-top: 8px; font-weight: 850; }
+.rush-feedback.hit { background: #e2f7ef; color: #08715d; }
+.rush-feedback.miss { background: #ffe9ee; color: #903250; }
+.result-hero.perfect-result { position: relative; overflow: hidden; background: radial-gradient(ellipse at top,#fff1ad,#f7e7ff 72%); border-color: #dbb565; }
+.perfect-result > h2 { animation: caption-pop .64s both; }
+.perfect-tag { display: inline-block; margin: 3px; padding: 3px 9px; border: 1px solid #ebcc82; border-radius: 8px; background: #fff6d6; color: #75420d; font-weight: 850; }
+.rush-rank { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
+.rush-rank b { background: #231446; padding: 3px 11px; border-radius: 10px; color: #ffe697; line-height: 1.1; font-size: 33px; }
+.rush-rank span { font-size: 29px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.rush-rank small { font-size: 13px; }
+.combo-meter { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 11px; color: #6b387e; margin: 6px 0; }
+.combo-meter span { display: inline-flex; align-items: center; gap: 3px; }
+.combo-meter span:not(:first-child) { padding: 2px 5px; border: 1px solid #eee3f7; border-radius: 7px; background: #f6effa; }
+.combo-meter span.lit { color: #733e12; background: #ffeeac; border-color: #dfb556; }
+.mission-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.mission-card { padding: 12px; display: grid; align-content: start; gap: 8px; }
+.mission-card .icon-chip { width: 36px; height: 36px; }
+.mission-card h2 { font-size: 15px; }
+.mission-count { display: flex; justify-content: space-between; color: #48356a; font-size: 12px; }
+.mission-card .button { white-space: normal; padding: 4px 7px; }
+.mission-claimed { color: #11725b; font-weight: 800; min-height: 43px; display: grid; align-items: center; }
+.mission-chest { display: flex; gap: 10px; align-items: center; padding: 13px; margin: 13px 0 5px; color: #fff; background: linear-gradient(120deg,#2f164e,#552448); border: 1px solid #ac79c7; border-radius: 14px; }
+.mission-chest > div { margin-right: auto; }
+.mission-chest .icon-chip { width: 54px; height: 54px; }
+.mission-chest h2 { font-size: 18px; }
+.mission-chest p { font-size: 11px; color: #f4dcff; margin-top: 4px; }
+.mission-chest.ready { box-shadow: 0 0 17px #c580494f; border-color: #fdd27d; }
+.installed-note { font-size: 12px; margin: 4px 0; color: #fff6c8; }
+.mansion-reveal {
+  margin: 8px auto; max-width: 285px; border: 1px solid #f3c77e; border-radius: 10px;
+  background: linear-gradient(#f3e0ff,#ffedc9); color: #432a57; overflow: hidden;
+  box-shadow: 0 0 18px #f9c36a5c; animation: caption-pop .55s .1s both;
+}
+.mansion-reveal img { display: block; width: 100%; height: 110px; object-fit: contain; mix-blend-mode: multiply; }
+.mansion-reveal strong { display: block; background: #3f1c54; color: #ffedac; padding: 4px; font-size: 11px; }
+.fountain-sheen { pointer-events: none; position: absolute; left: 40%; bottom: 13%; width: 20%; height: 30%; background: radial-gradient(ellipse at bottom,#f2acfc8c,transparent 70%); opacity: .66; animation: fountain-glimmer 1.8s ease-in-out 3 alternate; }
+@keyframes fountain-glimmer { to { opacity: 1; transform: scale(1.16); } }
+.mansion-art[class*="stage-"]:not(.stage-0) img { border-radius: 9px; }
+@media (max-width: 530px) {
+  .challenge-link { padding: 9px 7px; gap: 5px; }
+  .challenge-link strong { font-size: 12px; }
+  .challenge-link > svg:first-child { width: 17px; }
+  .challenge-link > svg:last-child { width: 12px; }
+  .rush-cover { padding: 13px; min-height: 230px; }
+  .rush-cover img { object-position: 63% center; }
+  .rush-cover::after { background: linear-gradient(90deg,#081936f3 7%,#081936c9 33%,#08193600 89%); }
+  .rush-cover h2 { font-size: 62px; }
+  .mission-grid { grid-template-columns: 1fr; gap: 6px; }
+  .mission-card { grid-template-columns: 36px 1fr auto; align-items: center; column-gap: 8px; row-gap: 4px; }
+  .mission-card h2 { font-size: 13px; }
+  .mission-card .mission-count { grid-row: 2; grid-column: 2; }
+  .mission-card .progress { grid-row: 3; grid-column: 2; }
+  .mission-card .button,.mission-card .mission-claimed { grid-row: 1 / 4; grid-column: 3; font-size: 11px; }
+  .mission-chest { gap: 6px; padding: 9px; }
+  .mission-chest .icon-chip { width: 39px; height: 39px; }
+  .mission-chest .icon-chip svg { width: 25px; }
+  .mission-chest h2 { font-size: 14px; }
+  .mission-chest .button { font-size: 11px; padding: 5px 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rush-cover img,.perfect-result h2,.mansion-reveal,.fountain-sheen { animation: none; }
+}
+.installed-decorations { position: absolute; inset: 0; margin: 0; pointer-events: none; }
+.installed-decorations > span { position: absolute; filter: drop-shadow(0 2px 4px #43245d80); }
+.installed-decorations .icon-chip { border-radius: 50%; width: 26px; height: 26px; }
+.installed-decorations .icon-chip svg { width: 16px; height: 16px; }
+.installed-leaf { left: 23%; bottom: 21%; }
+.installed-chair { left: 38%; bottom: 34%; }
+.installed-lamp { right: 20%; bottom: 21%; }
+.installed-flowers { right: 31%; top: 20%; }
+.installed-star { left: 48%; bottom: 14%; }
+@media (max-width: 530px) {
+  .mansion-art { height: 246px; }
+}

@@ -52,7 +52,7 @@ export function particles(count = 18) {
   }).join('')}</span>`;
 }
 
-export function animateAnswer({ correct, combo, xp, boss, leveled }, displaySound) {
+export function animateAnswer({ correct, combo, xp, boss, leveled, bonusGems }, displaySound) {
   const anchor = document.querySelector(boss ? '.battle-scene' : '.answer.is-correct');
   const fever = correct && combo >= 3;
   sound(correct ? (boss ? 'attack' : fever || leveled ? 'combo' : 'correct') : 'miss', displaySound);
@@ -61,7 +61,7 @@ export function animateAnswer({ correct, combo, xp, boss, leveled }, displaySoun
   const banner = document.createElement('span');
   banner.className = `impact-text ${fever || leveled ? 'impact-big' : ''}`;
   banner.setAttribute('aria-hidden','true');
-  banner.innerHTML = `<b>${boss ? '−1 HP' : leveled ? 'LEVEL UP' : fever ? combo + ' COMBO' : '正解！'}</b><small>+${xp} XP</small>${particles(fever || leveled ? 24 : 12)}`;
+  banner.innerHTML = `<b>${boss ? '−1 HP' : leveled ? 'LEVEL UP' : fever ? combo + ' COMBO' : '正解！'}</b><small>+${xp} XP${bonusGems ? ' · +' + bonusGems + 'ジェム' : ''}</small>${particles(fever || leveled ? 24 : 12)}`;
   anchor.append(banner);
   setTimeout(() => {
     banner.remove();

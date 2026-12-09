@@ -1,7 +1,8 @@
-const cacheName = 'mansion-master-v2';
+const cacheName = 'mansion-master-v3';
 const files = [
   '/', '/styles.css', '/arcade.css', '/app.js', '/arcade.js', '/icons.js', '/game.js', '/config.js', '/questions.json',
-  '/manifest.webmanifest', '/assets/mansion.webp', '/assets/guardian.webp', '/assets/slot-arena.webp', '/assets/icon-192.png',
+  '/manifest.webmanifest', '/assets/mansion.webp', '/assets/guardian.webp', '/assets/rush-arena.webp', '/assets/mansion-garden.webp',
+  '/assets/mansion-sky.webp', '/assets/mansion-master.webp', '/assets/slot-arena.webp', '/assets/icon-192.png',
   '/assets/icon-512.png', '/assets/apple-touch-icon.png'
 ];
 
