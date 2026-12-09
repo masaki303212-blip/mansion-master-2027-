@@ -24,6 +24,7 @@ const tabs = {
 const activeModes = { quiz: '一問一答', review: '復習', boss: 'ボス戦', mock: '模擬試験', rush: '60秒ラッシュ' };
 const defaultFilters = { exam: 'all', topic: 'all', source: 'all', archive: false };
 const examNames = ['マンション管理士', '管理業務主任者'];
+const quickLength = 5;
 let filters = { ...defaultFilters };
 let state = loadState();
 let questions = [];
@@ -111,7 +112,7 @@ function home() {
         <div class="hero-tag">${icon('Sparkles', 15)} 2027年度 ダブル合格へ</div>
         <h1>学んで育てる、<br>合格マンション。</h1>
         <p>マンション管理士・管理業務主任者<br class="mobile-break">のダブル合格をめざそう。</p>
-        ${action('quick', '学習をはじめる ' + icon('ArrowRight', 18))}
+        ${action('quick', (state.active && !state.active.done ? '学習の続き' : 'まずは5問') + ' ' + icon('ArrowRight', 18))}
       </div>
     </section>
     <section class="status-grid" aria-label="今日の学習状況">
@@ -276,6 +277,7 @@ function gacha() {
         ${last ? `<p class="slot-last">前回の獲得　${last.name} · +${state.lastSpin.gems}ジェム</p>` : ''}
       </div>
     </section>
+    ${state.active && !state.active.done ? `<div class="slot-return">${routeLink('play', '学習の続きへ', 'button secondary', 'ArrowRight')}</div>` : ''}
     <div class="section-heading"><div><h2>アイテム図鑑</h2><p>${Object.keys(state.inventory).length} / ${items.length} 種類を収集</p></div></div>
     ${collection()}`);
 }
@@ -286,7 +288,7 @@ function arcadeDialog() {
   dialog.addEventListener('close', () => {
     dialog.classList.remove('arcade-dialog');
     dialog.removeAttribute('aria-labelledby');
-    main.querySelector('.slot-machine, .mission-chest')?.focus({ preventScroll: true });
+    main.querySelector('.dock-next, .slot-machine, .mission-chest')?.focus({ preventScroll: true });
   }, { once: true });
 }
 
@@ -322,7 +324,10 @@ function showItemReward(reward, source) {
     ${chest ? '<p class="installed-note">スロット券 +1</p>' :
       `<div class="slot-payout">${reward.reelValues.map(value => `<span>+${value}</span>`).join('')}</div>`}
     <p class="slot-total">${icon('Gem',24)} +${reward.gems} ジェム</p>
-    ${action('close', '受け取る', 'button slot-spin')}
+    <div class="reward-actions">
+      ${action('close', route() === 'play' ? '学習に戻る' : '受け取る', 'button slot-spin')}
+      ${changed ? action('see-mansion', '外観を見る', 'button slot-ticket') : ''}
+    </div>
   </section>`;
   if (!dialog.open) {
     arcadeDialog();
@@ -472,7 +477,12 @@ function play() {
 
 function answerDock(active, outcome) {
   const final = active.index === active.ids.length - 1;
+  const spinReady = outcome.spinTicket && spinBalance(state).tickets > 0;
   return `<div class="answer-dock">
+    ${spinReady ? `<div class="ticket-reward">
+      <span>${icon('Gift',19)} スロット券を獲得！</span>
+      ${action('ticket-spin', '今すぐ回す', 'button slot-spin')}
+    </div>` : ''}
     <div class="answer-dock-inner">
       <div class="answer-stamp ${outcome.correct ? 'hit' : 'miss'}" role="status">
         ${icon(outcome.correct ? 'Check' : 'X',20)}<span><strong>${outcome.correct ? '正解！' : '不正解'}</strong><small>+${outcome.xp} XP</small></span>
@@ -509,6 +519,7 @@ function results() {
   const heading = boss ? (hits >= 4 ? 'ボス撃破！' : 'もう一度挑戦！') :
     speed ? (active.record ? '自己ベスト更新！' : 'ラッシュ終了！') : perfect ? 'パーフェクト！' : 'おつかれさまでした！';
   const celebrate = perfect || active.record || (speed && rushRank(score) === 'S');
+  const hasMisses = active.ids.some(id => Object.hasOwn(active.answers, id) && active.outcomes[id]?.correct === false);
   return screen('学習結果', activeModes[active.mode] + (active.timedOut ? ' · 制限時間終了' : ''), 'Trophy', 'gold', `
     <div class="panel result-hero ${boss && hits >= 4 ? 'battle-win' : ''} ${celebrate ? 'perfect-result' : ''}">
       ${celebrate ? particles(28) : ''}${chip('Trophy','gold',32)}<h2>${heading}</h2>
@@ -517,7 +528,12 @@ function results() {
       <p>${toPercent(hits,active.ids.length)}% · +${xp} XP${boss && hits >= 4 ? ' · 討伐報酬 +15ジェム' : ''}</p>
       ${perfect ? '<p class="perfect-tag">満点ボーナス ＋12ジェム</p>' : ''}
       ${speed && active.rankBonus ? `<p class="perfect-tag">ランク報酬 ＋${active.rankBonus}ジェム${rushRank(score) === 'S' ? '・スロット券1枚' : ''}</p>` : ''}
-      <div>${routeLink('home','ホームへ','button secondary')}${routeLink(active.mode,'もう一度挑戦','button primary','ArrowRight')}</div>
+      <div class="result-actions">
+        ${routeLink('home','ホームへ','button secondary')}
+        ${active.quick ? action('quick','もう5問 ' + icon('ArrowRight',18)) :
+          speed ? action('start-rush','もう一度ラッシュ ' + icon('ArrowRight',18)) : routeLink(active.mode,'もう一度挑戦','button primary','ArrowRight')}
+        ${hasMisses ? action('retry-missed','間違えた問題だけ復習','button secondary') : ''}
+      </div>
     </div>
     <div class="panel results-panel"><h2>問題と解説</h2>
       ${active.ids.filter(id => !speed || Object.hasOwn(active.answers,id)).map((id,index) => {
@@ -545,10 +561,10 @@ function settings() {
   dialog.showModal();
 }
 
-function start(ids, mode) {
+function start(ids, mode, { quick = false } = {}) {
   if (!ids.length) return;
   if (state.active && !state.active.done && !window.confirm('進行中のセッションを終了して、新しいセットをはじめますか？')) return;
-  state.active = { ids: ids.map(q => q.id), mode, index: 0, answers: {}, outcomes: {}, done: false,
+  state.active = { ids: ids.map(q => q.id), mode, quick, index: 0, answers: {}, outcomes: {}, done: false,
     deadline: mode === 'mock' ? Date.now() + ids.length * 144_000 : mode === 'rush' ? Date.now() + rushDuration : null };
   save();
   go('play');
@@ -654,6 +670,10 @@ document.addEventListener('click', event => {
 
   if (what === 'settings') settings();
   else if (what === 'close') dialog.close();
+  else if (what === 'see-mansion') {
+    dialog.close();
+    go('mansion');
+  }
   else if (what === 'sound') {
     state.sound = !state.sound;
     save();
@@ -666,9 +686,13 @@ document.addEventListener('click', event => {
   else if (what === 'quick') {
     if (!bankReady) return go('quiz');
     if (active && !active.done) return go('play');
-    start(buildQueue(questions, state, defaultFilters, 10), 'quiz');
+    start(buildQueue(questions, state, defaultFilters, quickLength), 'quiz', { quick: true });
   } else if (what === 'start-rush') start(buildQueue(questions, state, defaultFilters, 15), 'rush');
   else if (what === 'resume' && active) go('play');
+  else if (what === 'retry-missed' && active?.done) {
+    const missed = active.ids.filter(id => Object.hasOwn(active.answers, id) && active.outcomes[id]?.correct === false);
+    start(missed.map(getQuestion).filter(Boolean), 'review');
+  }
   else if (what === 'explain') {
     const explanation = main.querySelector('.explanation');
     if (explanation) {
@@ -688,7 +712,11 @@ document.addEventListener('click', event => {
     const previousLevel = level(state);
     const previousTickets = active.mode === 'mock' ? 0 : spinBalance(state).tickets;
     active.answers[q.id] = chosen;
-    if (active.mode !== 'mock') active.outcomes[q.id] = applyAnswer(state, q, chosen, active.mode);
+    if (active.mode !== 'mock') {
+      const outcome = applyAnswer(state, q, chosen, active.mode);
+      outcome.spinTicket = spinBalance(state).tickets > previousTickets;
+      active.outcomes[q.id] = outcome;
+    }
     if (active.mode === 'rush' && active.index < active.ids.length - 1) {
       const index = active.index;
       setTimeout(() => {
@@ -709,7 +737,7 @@ document.addEventListener('click', event => {
       animateAnswer({ ...outcome, combo: state.combo, boss: damagingHit, leveled: level(state) > previousLevel }, state.sound);
       const bonuses = [];
       if (outcome.bonusGems) bonuses.push('コンボ報酬 +' + outcome.bonusGems + 'ジェム');
-      if (spinBalance(state).tickets > previousTickets) bonuses.push('スロット券 +1');
+      if (outcome.spinTicket && active.mode === 'rush') bonuses.push('スロット券 +1');
       if (bonuses.length) notify(bonuses.join(' · '));
       if (damagingHit) main.querySelector('.battle-scene')?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
       else if (!outcome.correct && active.mode !== 'rush') {
