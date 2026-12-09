@@ -122,10 +122,6 @@ main.shell { padding: 28px 0 calc(100px + env(safe-area-inset-bottom)); min-heig
 .feature-number small { font-size: 13px; }
 .note-panel { padding: 15px; display: flex; gap: 10px; align-items: flex-start; color: var(--muted); }
 .note-panel strong { color: var(--ink); }
-.gacha-panel { text-align: center; padding: 22px; margin-bottom: 20px; background: linear-gradient(150deg,#fff,#fff7fa 55%,#f2e9ff); }
-.gacha-art { display: flex; justify-content: center; align-items: center; gap: 15px; color: #ce910e; margin-bottom: 12px; }
-.gacha-art .icon-chip { width: 104px; height: 104px; border-radius: 30px; box-shadow: 0 8px 20px #b16f181c; }
-.gacha-panel p,.mansion-info p { margin: 7px 0; }
 .fine { color: var(--muted); font-size: 12px; }
 .collection { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 9px; }
 .item-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 12px 5px; }
@@ -162,10 +158,6 @@ main.shell { padding: 28px 0 calc(100px + env(safe-area-inset-bottom)); min-heig
 .clock { color: var(--purple-dark); font-variant-numeric: tabular-nums; }
 .quiz-progress { color: var(--muted); font-size: 12px; }
 .quiz-screen > .progress { margin-bottom: 15px; }
-.boss-hp { border-radius: 10px; padding: 10px; margin: 9px 0; background: #fdebf1; color: #a32957; font-weight: 750; }
-.boss-hp strong { float: right; }
-.boss-hp .progress { margin-top: 5px; }
-.boss-hp .progress span { background: #df5984; }
 .question-panel { padding: clamp(14px, 4vw, 24px); }
 .question-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .question-tags small { color: var(--muted); }

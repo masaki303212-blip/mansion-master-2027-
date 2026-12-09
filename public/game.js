@@ -21,7 +21,7 @@ export const japanDate = (time = Date.now()) => new Date(time + 9 * 3_600_000).t
 export const level = state => 1 + Math.floor(state.xp / 100);
 export const initialState = () => ({
   xp: 0, gems: 0, combo: 0, best: 0, attempts: [], review: {}, inventory: {},
-  drawDay: '', stage: 0, bosses: 0, active: null
+  drawDay: '', spinsUsed: 0, lastSpin: null, sound: false, stage: 0, bosses: 0, active: null
 });
 
 export function applyAnswer(state, question, selected, mode, now = Date.now()) {
@@ -82,4 +82,40 @@ export function buildQueue(questions, state, filters, count) {
     }
   }
   return queue;
+}
+
+const correctPerSpin = 3;
+
+export function spinBalance(state) {
+  const correct = state.attempts.filter(attempt => attempt.correct).length;
+  return {
+    tickets: Math.max(0, Math.floor(correct / correctPerSpin) - state.spinsUsed),
+    charge: correct % correctPerSpin,
+    goal: correctPerSpin
+  };
+}
+
+export function claimSpin(state, source, now = Date.now(), random = Math.random) {
+  const date = japanDate(now);
+  if (source === 'daily') {
+    if (state.drawDay === date) return null;
+    state.drawDay = date;
+  } else if (source === 'ticket' && spinBalance(state).tickets > 0) {
+    state.spinsUsed = state.spinsUsed + 1;
+  } else {
+    return null;
+  }
+
+  const roll = random();
+  const item = items[roll < .35 ? 0 : roll < .70 ? 1 : roll < .84 ? 2 : roll < .97 ? 3 : 4];
+  const tier = item.rarity === 'スーパーレア' ? 'jackpot' : item.rarity === 'レア' ? 'rare' : 'normal';
+  const reelValues = Array.from({ length: 3 }, () => {
+    const base = tier === 'jackpot' ? 8 : tier === 'rare' ? 4 : 1;
+    return base + Math.floor(random() * 4);
+  });
+  const gems = reelValues.reduce((sum, value) => sum + value, 0);
+  state.gems += gems;
+  state.inventory[item.id] = (state.inventory[item.id] || 0) + 1;
+  state.lastSpin = { itemId: item.id, tier, reelValues, gems };
+  return state.lastSpin;
 }

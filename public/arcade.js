@@ -1,0 +1,123 @@
+const pitches = {
+  toggle: [660, 990],
+  correct: [520, 660, 780],
+  combo: [523, 659, 784, 1047, 1318],
+  miss: [294, 220],
+  attack: [166, 220, 330, 660],
+  start: [280, 420, 560],
+  stop: [520],
+  reveal: [523, 659, 784, 1047, 1318],
+  jackpot: [392, 494, 587, 784, 988, 1175, 1568],
+  upgrade: [440, 554, 659, 880]
+};
+
+let audio;
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+
+export function sound(cue, enabled) {
+  if (!enabled) return;
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    audio ||= new Audio();
+    const play = () => {
+      const start = audio.currentTime;
+      const step = cue === 'jackpot' ? 0.095 : 0.070;
+      pitches[cue].forEach((frequency, index) => {
+        const time = start + index * step;
+        const tone = audio.createOscillator();
+        const volume = audio.createGain();
+        tone.type = cue === 'attack' ? 'triangle' : 'sine';
+        tone.frequency.setValueAtTime(frequency, time);
+        volume.gain.setValueAtTime(.001, time);
+        volume.gain.exponentialRampToValueAtTime(.14, time + .016);
+        volume.gain.exponentialRampToValueAtTime(.001, time + .16);
+        tone.connect(volume).connect(audio.destination);
+        tone.start(time);
+        tone.stop(time + .17);
+      });
+    };
+    if (audio.state === 'running') play();
+    else audio.resume().then(play).catch(() => {});
+  } catch {
+    // Sound is optional on browsers without Web Audio.
+  }
+}
+
+export function particles(count = 18) {
+  return `<span class="burst" aria-hidden="true">${Array.from({ length: count }, (_, i) => {
+    const angle = i * Math.PI * 2 / count;
+    const distance = 68 + (i % 5) * 18;
+    return `<i style="--dx:${Math.cos(angle) * distance}px;--dy:${Math.sin(angle) * distance}px;--delay:${(i % 4) * 26}ms;--hue:${i % 2 ? 48 : 297}"></i>`;
+  }).join('')}</span>`;
+}
+
+export function animateAnswer({ correct, combo, xp, boss, leveled }, displaySound) {
+  const anchor = document.querySelector(boss ? '.battle-scene' : '.answer.is-correct');
+  const fever = correct && combo >= 3;
+  sound(correct ? (boss ? 'attack' : fever || leveled ? 'combo' : 'correct') : 'miss', displaySound);
+  if (!correct || !anchor) return;
+  anchor.classList.add(boss ? 'battle-hit' : 'reward-hit');
+  const banner = document.createElement('span');
+  banner.className = `impact-text ${fever || leveled ? 'impact-big' : ''}`;
+  banner.setAttribute('aria-hidden','true');
+  banner.innerHTML = `<b>${boss ? '−1 HP' : leveled ? 'LEVEL UP' : fever ? combo + ' COMBO' : '正解！'}</b><small>+${xp} XP</small>${particles(fever || leveled ? 24 : 12)}`;
+  anchor.append(banner);
+  setTimeout(() => {
+    banner.remove();
+    anchor.classList.remove('battle-hit', 'reward-hit');
+  }, 1350);
+}
+
+export function openReels(dialog, values, reveal, displaySound) {
+  const stops = [...dialog.querySelectorAll('[data-stop]')];
+  const outputs = [...dialog.querySelectorAll('[data-reel]')];
+  const timers = [];
+  const frames = [];
+  let completed = 0;
+
+  function finishReel(index) {
+    if (stops[index].disabled) return;
+    clearTimeout(timers[index]);
+    clearInterval(frames[index]);
+    stops[index].disabled = true;
+    stops[index].textContent = '✓';
+    outputs[index].textContent = '+' + values[index];
+    outputs[index].parentElement.classList.remove('rolling');
+    outputs[index].parentElement.classList.add('landed');
+    sound('stop', displaySound);
+    completed += 1;
+    if (completed === values.length) timers.push(setTimeout(finish, motionQuery.matches ? 0 : 220));
+  }
+
+  function cleanup() {
+    timers.forEach(timer => clearTimeout(timer));
+    frames.forEach(timer => clearInterval(timer));
+    dialog.removeEventListener('cancel', cancel);
+    dialog.removeEventListener('close', cleanup);
+  }
+
+  function finish() {
+    cleanup();
+    if (dialog.open) reveal();
+  }
+
+  function cancel(event) {
+    event.preventDefault();
+    finish();
+  }
+
+  dialog.addEventListener('cancel', cancel);
+  dialog.addEventListener('close', cleanup, { once: true });
+  dialog.querySelector('[data-skip]').addEventListener('click', finish, { once: true });
+  sound('start', displaySound);
+  stops.forEach((button, index) => {
+    button.addEventListener('click', () => finishReel(index));
+    if (!motionQuery.matches) {
+      frames[index] = setInterval(() => {
+        outputs[index].textContent = '+' + (1 + Math.floor(Math.random() * 11));
+      }, 65 + 13 * index);
+    }
+    timers[index] = setTimeout(() => finishReel(index), motionQuery.matches ? 0 : 1150 + 650 * index);
+  });
+}

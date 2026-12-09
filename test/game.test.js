@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { questions } from '../scripts/questions.mjs';
-import { applyAnswer, buildQueue, initialState, japanDate, level, reviewQueue, studyStats } from '../public/game.js';
+import { applyAnswer, buildQueue, initialState, japanDate, level, reviewQueue, studyStats, spinBalance, claimSpin } from '../public/game.js';
 
 const day = 86_400_000;
 const now = Date.parse('2026-12-09T14:59:00Z');
@@ -49,4 +49,25 @@ test('exam practice filters support both exams and exclude archived law by defau
     assert.equal(new Set(queue.map(q => q.id)).size, 20);
     assert.ok(queue.every(q => q.status !== 'historical' && (!q.source || q.source.exam === exam)));
   }
+});
+
+test('a free spin and a ticket spin each preserve their payout and prevent repeat claims', () => {
+  const state = initialState();
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    applyAnswer(state, question, question.answer, 'quiz', now);
+  }
+  assert.deepEqual(spinBalance(state), { tickets: 1, charge: 0, goal: 3 });
+  const daily = claimSpin(state, 'daily', now, () => .98);
+  assert.equal(daily.tier, 'jackpot');
+  assert.equal(daily.reelValues.reduce((sum, value) => sum + value, 0), daily.gems);
+  assert.equal(claimSpin(state, 'daily', now, () => .98), null);
+  assert.equal(spinBalance(state).tickets, 1);
+  const ticket = claimSpin(state, 'ticket', now, () => .5);
+  assert.equal(ticket.tier, 'normal');
+  assert.equal(state.gems, 9 + daily.gems + ticket.gems);
+  assert.equal(state.inventory[daily.itemId], 1);
+  assert.equal(state.inventory[ticket.itemId], 1);
+  assert.equal(claimSpin(state, 'ticket', now), null);
+  assert.deepEqual(state.lastSpin, ticket);
+  assert.ok(claimSpin(state, 'daily', now + 60_000, () => .8));
 });
