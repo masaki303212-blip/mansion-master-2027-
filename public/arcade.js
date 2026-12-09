@@ -1,4 +1,4 @@
-import { dragonMaxHP, moveLabels } from './battle.js';
+import { moveLabels } from './battle.js';
 
 const pitches = {
   toggle: [660, 990],
@@ -8,6 +8,7 @@ const pitches = {
   attack: [156, 235, 470, 720],
   critical: [156, 330, 494, 740, 990],
   dragon: [164, 130, 82, 62],
+  frost: [784, 622, 466, 311],
   shield: [294, 440, 587],
   start: [280, 420, 560],
   stop: [520],
@@ -79,7 +80,7 @@ export function animateBattle(scene, move, displaySound) {
   const { kind, damage, dragonBefore } = move;
   const heroAttack = kind === 'strike' || kind === 'critical';
   sound(heroAttack ? (kind === 'critical' ? 'critical' : 'attack') :
-    kind === 'guard' ? 'shield' : 'dragon', displaySound);
+    kind === 'guard' ? 'shield' : kind === 'frost' ? 'frost' : 'dragon', displaySound);
   if (motionQuery.matches) return;
 
   scene.dataset.move = kind;
@@ -92,7 +93,7 @@ export function animateBattle(scene, move, displaySound) {
   if (heroAttack) {
     const bar = scene.querySelector('.dragon-meter > span');
     bar.animate?.([
-      { width: `${dragonBefore / dragonMaxHP * 100}%` },
+      { width: `${dragonBefore / Number(bar.parentElement.getAttribute('aria-valuemax')) * 100}%` },
       { width: bar.style.width }
     ], { duration: 550, easing: 'cubic-bezier(.21, .6, .25, 1)' });
   }

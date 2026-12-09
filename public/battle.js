@@ -1,9 +1,15 @@
-export const dragonMaxHP = 8;
+export const dragons = {
+  thunder: { id: 'thunder', name: '紫電竜', hp: 8, breath: '火炎', attack: 'flame', art: '/assets/battle-dragon.webp', trophy: '紫電の竜像' },
+  frost: { id: 'frost', name: '氷牙竜', hp: 10, breath: '氷撃', attack: 'frost', art: '/assets/battle-frost.webp', trophy: '氷牙の竜像' }
+};
+
+export const dragonFor = battle => battle?.dragonId === 'frost' ? dragons.frost : dragons.thunder;
 export const playerMaxHP = 3;
 export const battleRounds = 5;
 
-export function newBattle() {
-  return { dragonHP: dragonMaxHP, playerHP: playerMaxHP, chain: 0, guard: 'ready', last: null };
+export function newBattle(dragonId) {
+  const dragon = dragonFor({ dragonId });
+  return { dragonId: dragon.id, dragonHP: dragon.hp, playerHP: playerMaxHP, chain: 0, guard: 'ready', last: null };
 }
 
 export function armGuard(battle) {
@@ -31,8 +37,9 @@ export function battleTurn(battle, correct) {
       damage = 0;
       battle.guard = 'spent';
     } else {
-      kind = dragonBefore <= dragonMaxHP / 2 ? 'flame' : 'counter';
-      damage = Math.min(playerBefore, kind === 'flame' ? 2 : 1);
+      const dragon = dragonFor(battle);
+      kind = dragonBefore <= dragon.hp / 2 ? dragon.attack : 'counter';
+      damage = Math.min(playerBefore, kind === 'counter' ? 1 : 2);
       battle.playerHP -= damage;
     }
   }
@@ -51,5 +58,6 @@ export const moveLabels = {
   critical: '会心の一撃',
   counter: 'ドラゴンの反撃',
   flame: 'ドラゴンの火炎',
+  frost: 'ドラゴンの氷撃',
   guard: 'ガード成功'
 };

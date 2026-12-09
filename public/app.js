@@ -2,7 +2,7 @@ import icons from './icons.js';
 import { supabaseUrl, supabaseKey } from './config.js';
 import { topics, items, stages, initialState, japanDate, level, applyAnswer, studyStats, reviewQueue, buildQueue, spinBalance, claimSpin, mansionStage, mansionImages, comboRewards, missionStatus, claimMission, rushRank, dailyQuestionSet, claimChallengePrize, freeSpinsLeft, freeSpinsPerDay, quickQuestionSet } from './game.js';
 import { particles, sound, openReels, animateAnswer, animateBattle } from './arcade.js';
-import { dragonMaxHP, playerMaxHP, battleRounds, newBattle, armGuard, battleTurn, battleResult, moveLabels } from './battle.js';
+import { dragons, dragonFor, playerMaxHP, battleRounds, newBattle, armGuard, battleTurn, battleResult, moveLabels } from './battle.js';
 
 const storageKey = 'mansion-master-2027-v1';
 const main = document.querySelector('#main');
@@ -12,7 +12,7 @@ const modes = {
   quiz: ['一問一答', 'BookOpen', 'purple', '過去問を中心に、1問ずつ学習'],
   review: ['復習', 'RotateCcw', 'mint', '苦手な問題を、最適なタイミングで'],
   challenge: ['今日の5問', 'CalendarDays', 'blue', '毎日変わる制限時間なしの5問'],
-  boss: ['ドラゴン戦', 'Swords', 'pink', 'クイズで攻撃。炎の反撃をガード'],
+  boss: ['ドラゴン戦', 'Swords', 'pink', 'クイズで攻撃。討伐して竜像を集める'],
   mock: ['模擬試験', 'ClipboardList', 'blue', 'タイマー付きで実力チェック'],
   gacha: ['ごほうびスロット', 'Gift', 'gold', '3つのリールでアイテムとジェムを獲得'],
   stats: ['学習データ', 'ChartNoAxesColumnIncreasing', 'purple', '分野別の正答率と学習履歴']
@@ -37,7 +37,9 @@ let battleIntro = false;
 
 function loadState() {
   try {
-    const saved = { ...initialState(), ...JSON.parse(localStorage.getItem(storageKey)) };
+    const stored = JSON.parse(localStorage.getItem(storageKey));
+    const saved = { ...initialState(), ...stored };
+    if (!stored?.dragonWins) saved.dragonWins.thunder = saved.bosses;
     if (saved.active?.mode === 'rush' && !saved.active.done) {
       saved.active = { ...saved.active, mode: 'quiz', deadline: null };
     }
@@ -255,6 +257,7 @@ function setup(mode) {
     </div>
   </div>` : '';
   return screen(title, description, symbol, color, `${config}${entry}
+    ${boss ? frostCard() : ''}
     ${boss ? '<details class="boss-options"><summary>出題条件を選ぶ</summary>' : ''}
     <form class="panel form-panel" data-mode="${mode}" id="setup">
       <h2>出題設定</h2>
@@ -270,6 +273,15 @@ function setup(mode) {
       <div class="form-footer"><span class="muted" id="pool-count" aria-live="polite"></span>
       <button type="submit" class="button primary">${mock ? '模擬試験を開始' : boss ? 'この条件で挑む' : '問題を解く'} ${icon('ArrowRight', 18)}</button></div>
     </form>${boss ? '</details>' : ''}`);
+}
+
+function frostCard() {
+  const unlocked = state.dragonWins.thunder > 0;
+  return `<div class="frost-card ${unlocked ? '' : 'is-locked'}">
+    <img src="${dragons.frost.art}" alt="">
+    <div><strong>${dragons.frost.name}</strong><small>${unlocked ? 'HP 10 · 怒り状態で氷撃' : '紫電竜の討伐で解放'}</small></div>
+    ${unlocked ? action('boss-frost', '挑む ' + icon('ArrowRight',16), 'button frost-start') : icon('Lock',19)}
+  </div>`;
 }
 
 function review() {
@@ -341,7 +353,7 @@ function showItemReward(reward, source) {
   const chest = source === 'chest';
   const changed = reward.after > reward.before;
   const repeat = chest ? '' : nextSpinSource(reward.source);
-  const title = chest ? '宝箱オープン！' : reward.tier === 'jackpot' ? 'ジャックポット！' : item.rarity + '獲得！';
+  const title = chest ? '宝箱オープン！' : reward.tier === 'jackpot' ? 'ジャックポット！' : reward.duplicateBonus ? '追加ジェム獲得！' : item.rarity + '獲得！';
   dialog.innerHTML = `<section class="slot-scene slot-result ${reward.tier || 'rare'}">
     <div class="slot-reward-icon">${chip(item.icon,item.color,37)}${particles(28)}</div>
     <h2 id="arcade-title">${title}</h2>
@@ -352,7 +364,8 @@ function showItemReward(reward, source) {
     </div>` : reward.isNew ? '<p class="installed-note">マイマンションに自動設置しました</p>' : ''}
     ${chest ? '<p class="installed-note">スロット券 +1</p>' :
       `<div class="slot-payout">${reward.reelValues.map(value => `<span>+${value}</span>`).join('')}</div>`}
-    <p class="slot-total">${icon('Gem',24)} +${reward.gems} ジェム</p>
+    ${reward.duplicateBonus ? `<p class="slot-duplicate">${icon('Sparkles',16)} すでに持っている設備のボーナス ＋${reward.duplicateBonus}</p>` : ''}
+    <p class="slot-total">${icon('Gem',24)} <strong>+${reward.gems}</strong> ジェム</p>
     <div class="reward-actions">
       ${action('close', route() === 'play' ? '学習に戻る' : '受け取る', 'button slot-spin')}
       ${repeat ? action('repeat-' + repeat, repeat === 'daily' ? 'もう1回（無料）' : 'もう1回（券1枚）', 'button slot-ticket') : ''}
@@ -388,12 +401,14 @@ function mansion() {
   const next = stages[stage + 1];
   const cost = 15 * (stage + 1);
   const owned = items.filter(item => state.inventory[item.id]);
+  const trophies = Object.values(dragons).filter(dragon => state.dragonWins[dragon.id] > 0);
   return screen('マイマンション', '入手した設備は自動設置され、集めるほど外観が豪華になります。', 'Building2', 'purple', `
     <div class="panel mansion-panel">
       <div class="mansion-art stage-${stage} ${state.inventory.star ? 'has-fountain' : ''}">
         <img src="${mansionImages[stage]}" alt="${stages[stage]}の外観">
         ${state.inventory.star ? '<span class="fountain-sheen"></span>' : ''}
         <div class="decorations installed-decorations">${owned.map(item => `<span class="installed-${item.id}" title="${item.name}">${chip(item.icon,item.color,19)}</span>`).join('')}</div>
+        ${trophies.length ? `<div class="mansion-trophies">${trophies.map(dragon => `<img src="${dragon.art}" alt="${dragon.trophy}">`).join('')}</div>` : ''}
       </div>
       <div class="mansion-info"><span class="hero-tag">${icon('Building2',15)} グレード ${stage + 1}</span>
       <h2>${stages[stage]}</h2>
@@ -402,7 +417,9 @@ function mansion() {
       ${next && state.gems < cost ? `<p class="fine">あと ${cost - state.gems} ジェム</p>` : ''}</div>
     </div>
     <div class="section-heading"><div><h2>設備コレクション</h2><p>${owned.length} / ${items.length} 種類。1種類・3種類・全種類で外観が変化。星降る大噴水でグレード3以上に。</p></div>${routeLink('gacha', 'スロットへ', 'text-link', 'ChevronRight')}</div>
-    ${collection()}`);
+    ${collection()}
+    ${trophies.length ? `<section class="trophy-gallery"><h2>討伐トロフィー</h2><div>${trophies.map(dragon => `
+      <div class="panel trophy-card"><img src="${dragon.art}" alt=""><strong>${dragon.trophy}</strong></div>`).join('')}</div></section>` : ''}`);
 }
 
 function stats() {
@@ -451,7 +468,9 @@ function explanation(q, selected, outcome = {}) {
 }
 
 function battleScene(battle, { round = 1, rounds = battleRounds, resolved = false, result = null, preview = false } = {}) {
-  const rage = battle.dragonHP > 0 && battle.dragonHP <= dragonMaxHP / 2;
+  const dragon = dragonFor(battle);
+  const rage = battle.dragonHP > 0 && battle.dragonHP <= dragon.hp / 2;
+  const criticalReady = battle.chain === 2;
   const move = resolved ? battle.last : null;
   const attackMessage = move ? `${moveLabels[move.kind]}${move.damage ? ` · ${move.damage}ダメージ` : ''}` : '';
   const guard = {
@@ -459,17 +478,17 @@ function battleScene(battle, { round = 1, rounds = battleRounds, resolved = fals
     armed: 'ガード中',
     spent: 'ガード使用済み'
   }[battle.guard];
-  const footer = result ? (result === 'win' ? '紫電竜を討伐！' : '討伐ならず') : attackMessage ||
-    (rage ? '火炎の構え · 不正解でHP−2' : '正解で斬撃・不正解で反撃');
+  const footer = result ? (result === 'win' ? dragon.name + 'を討伐！' : '討伐ならず') : attackMessage ||
+    (rage ? dragon.breath + 'の構え · 不正解でHP−2' : '正解で斬撃・不正解で反撃');
   const stage = mansionStage(state);
-  return `<section class="battle-scene ${rage ? 'is-enraged' : ''} ${result ? 'battle-' + result : ''}" aria-label="紫電竜との戦闘">
+  return `<section class="battle-scene dragon-${dragon.id} ${preview ? '' : 'battle-live'} ${resolved ? 'battle-resolved' : ''} ${rage ? 'is-enraged' : ''} ${result ? 'battle-' + result : ''}" aria-label="${dragon.name}との戦闘">
     <div class="battle-terrain"></div>
     <div class="battle-top">
       <div class="dragon-status">
-        <div><strong>紫電竜</strong>${rage ? '<span class="dragon-rage">怒り</span>' : ''}</div>
-        <div class="dragon-meter" role="meter" aria-label="ドラゴンのHP" aria-valuemin="0" aria-valuemax="${dragonMaxHP}" aria-valuenow="${battle.dragonHP}">
-          <span style="width:${battle.dragonHP / dragonMaxHP * 100}%"></span>
-          <b>${battle.dragonHP} / ${dragonMaxHP}</b>
+        <div><strong>${dragon.name}</strong>${rage ? '<span class="dragon-rage">怒り</span>' : ''}</div>
+        <div class="dragon-meter" role="meter" aria-label="ドラゴンのHP" aria-valuemin="0" aria-valuemax="${dragon.hp}" aria-valuenow="${battle.dragonHP}">
+          <span style="width:${battle.dragonHP / dragon.hp * 100}%"></span>
+          <b>${battle.dragonHP} / ${dragon.hp}</b>
         </div>
       </div>
       ${preview ? '' : `<span class="battle-turn">第${round} / ${rounds}問</span>`}
@@ -478,17 +497,22 @@ function battleScene(battle, { round = 1, rounds = battleRounds, resolved = fals
       <div class="player-fighter" data-guard="${battle.guard}"><div class="player-emblem"><img src="${mansionImages[stage]}" alt=""></div>
         <div class="player-circle"></div><div class="player-shield"></div>
       </div>
-      <div class="dragon-fighter"><div class="dragon-aura"></div><img src="/assets/battle-dragon.webp" alt=""></div>
+      <div class="dragon-fighter"><div class="dragon-aura"></div><img src="${dragon.art}" alt=""></div>
       <span class="battle-effect"></span>
     </div>
     <div class="battle-bottom">
-      <div class="player-health" aria-label="あなたのHP ${battle.playerHP} / ${playerMaxHP}"><strong>あなた</strong>
-        <span aria-hidden="true">${Array.from({ length: playerMaxHP }, (_, i) => `<i class="${i < battle.playerHP ? 'full' : ''}">${icon('ShieldCheck',16)}</i>`).join('')}</span>
+      <div class="player-health ${battle.playerHP === 1 ? 'last-heart' : ''}" aria-label="あなたのHP ${battle.playerHP} / ${playerMaxHP}">${icon('ShieldCheck',16)}
+        <strong>あなた HP <b>${battle.playerHP}/${playerMaxHP}</b></strong>
       </div>
-      ${preview ? '' : action('battle-guard', icon('ShieldCheck',17) + ' ' + guard, 'button battle-guard', Boolean(resolved || result || battle.guard !== 'ready'))}
+      ${preview || result ? '' : resolved || battle.guard !== 'ready' ?
+        `<span class="battle-guard-state">${icon('ShieldCheck',17)} ${battle.guard === 'ready' ? 'ガード残り1回' : guard}</span>` :
+        action('battle-guard', icon('ShieldCheck',17) + ' ' + guard, 'button battle-guard')}
     </div>
-    <p class="battle-notice" ${preview ? '' : 'role="status"'}>${footer}</p>
-    ${preview ? '' : '<div class="battle-intro" aria-hidden="true">紫電竜 出現</div>'}
+    <div class="battle-status-line">
+      <p class="battle-notice" ${preview ? '' : 'role="status"'}>${footer}</p>
+      ${preview || result ? '' : `<span class="critical-charge ${criticalReady ? 'charged' : ''}">${icon('Zap',13)} ${criticalReady ? '次は会心' : `会心 ${battle.chain}/3`}</span>`}
+    </div>
+    ${preview ? '' : `<div class="battle-intro" aria-hidden="true">${dragon.name} 出現</div>`}
   </section>`;
 }
 
@@ -506,9 +530,9 @@ function play() {
   const { charge, goal, tickets } = spinBalance(state);
   return `<section class="screen quiz-screen">
     <button class="back-link" data-action="pause">${icon('ArrowLeft',16)} 中断する</button>
-    <div class="quiz-meta"><span class="hero-tag">${icon(modes[active.mode][1],16)} ${activeModes[active.mode]}</span>
+    ${boss ? '' : `<div class="quiz-meta"><span class="hero-tag">${icon(modes[active.mode][1],16)} ${activeModes[active.mode]}</span>
       ${mock ? `<span class="clock">${icon('Clock',19)} <strong id="timer">${formatTime(active.deadline - Date.now())}</strong></span>` :
-        `<span class="combo ${state.combo >= 3 ? 'combo-fever' : ''}">${icon('Flame',19)} ${state.combo} コンボ${state.combo >= 3 ? ' · FEVER' : ''}</span>`}</div>
+        `<span class="combo ${state.combo >= 3 ? 'combo-fever' : ''}">${icon('Flame',19)} ${state.combo} コンボ${state.combo >= 3 ? ' · FEVER' : ''}</span>`}</div>`}
     ${boss ? battleScene(active.battle, { round: active.index + 1, rounds: active.ids.length, resolved: revealed, result: combatResult }) : ''}
     ${mock || boss ? '' : comboMeter()}
     ${mock || boss ? '' : `<a href="#gacha" class="quiz-slot-link">${icon('Gift',15)} スロット券 <b>${tickets}枚</b><span>チャージ ${charge}/${goal}</span></a>`}
@@ -577,13 +601,14 @@ function results() {
   const hits = outcomes.filter(a => a.correct).length;
   const xp = outcomes.reduce((sum, row) => sum + row.xp, 0);
   const boss = active.mode === 'boss';
+  const dragon = dragonFor(active.battle);
   const bossWin = boss && (active.battle ? active.battle.dragonHP === 0 : hits >= 4);
   const answered = Object.keys(active.answers).length;
   const resultCount = boss && active.battle ? answered : active.ids.length;
   const speed = active.mode === 'rush';
   const score = Number(active.rushScore || 0);
   const perfect = Boolean(active.perfect);
-  const heading = boss ? (bossWin ? '紫電竜を討伐！' : '討伐ならず') :
+  const heading = boss ? (bossWin ? dragon.name + 'を討伐！' : '討伐ならず') :
     speed ? (active.record ? '自己ベスト更新！' : 'ラッシュ終了！') : perfect ? 'パーフェクト！' :
       active.mode === 'challenge' && hits >= 3 ? '今日の5問クリア！' : 'おつかれさまでした！';
   const celebrate = bossWin || perfect || active.challengePrize || active.record || (speed && rushRank(score) === 'S');
@@ -594,17 +619,21 @@ function results() {
       ${speed ? `<div class="rush-rank" aria-label="ランク ${rushRank(score)}"><b>${rushRank(score)}</b><span>${score} <small>点</small></span></div>` : ''}
       ${boss && active.battle ? `<div class="battle-result-hp">
         <span>${icon('ShieldCheck',15)} あなた HP ${active.battle.playerHP} / ${playerMaxHP}</span>
-        <span>${icon('Flame',15)} 紫電竜 HP ${active.battle.dragonHP} / ${dragonMaxHP}</span>
+        <span>${icon('Flame',15)} ${dragon.name} HP ${active.battle.dragonHP} / ${dragon.hp}</span>
       </div>` : ''}
       <strong>${hits} <small>/ ${resultCount} 問正解</small></strong>
       <p>${toPercent(hits,resultCount)}% · +${xp} XP${bossWin ? ' · 討伐報酬 +15ジェム' : ''}</p>
       ${active.noDamageBonus ? '<p class="perfect-tag">無傷ボーナス ＋8ジェム</p>' : ''}
+      ${active.firstDragonWin ? `<div class="trophy-reveal">
+        <img src="${dragon.art}" alt=""><div><strong>初討伐！ ${dragon.trophy}</strong><small>マイマンションに飾りました · スロット券 ＋1</small></div>
+      </div>` : ''}
       ${perfect ? '<p class="perfect-tag">満点ボーナス ＋12ジェム</p>' : ''}
       ${active.challengePrize ? '<p class="perfect-tag">今日のクリア報酬 ＋8ジェム・スロット券1枚</p>' : ''}
       ${speed && active.rankBonus ? `<p class="perfect-tag">ランク報酬 ＋${active.rankBonus}ジェム${rushRank(score) === 'S' ? '・スロット券1枚' : ''}</p>` : ''}
       <div class="result-actions">
         ${routeLink('home','ホームへ','button secondary')}
-        ${boss ? action('boss-rematch','再戦 ' + icon('Swords',18)) : active.quick ? action('quick','もう5問 ' + icon('ArrowRight',18)) :
+        ${bossWin && dragon.id === 'thunder' ? action('boss-frost', '氷牙竜に挑む ' + icon('ArrowRight',18), 'button frost-start') : ''}
+        ${boss ? action('boss-rematch','再戦 ' + icon('Swords',18), bossWin && dragon.id === 'thunder' ? 'button secondary' : 'button primary') : active.quick ? action('quick','もう5問 ' + icon('ArrowRight',18)) :
           speed ? routeLink('challenge','今日の5問へ','button primary','ArrowRight') : routeLink(active.mode,'もう一度挑戦','button primary','ArrowRight')}
         ${hasMisses ? action('retry-missed','間違えた問題だけ復習','button secondary') : ''}
       </div>
@@ -635,13 +664,13 @@ function settings() {
   dialog.showModal();
 }
 
-function start(ids, mode, { quick = false, battleFilters = defaultFilters } = {}) {
+function start(ids, mode, { quick = false, battleFilters = defaultFilters, dragonId } = {}) {
   if (!ids.length) return;
   if (state.active && !state.active.done && !window.confirm('進行中のセッションを終了して、新しいセットをはじめますか？')) return;
   state.active = { ids: ids.map(q => q.id), mode, quick, date: japanDate(), index: 0, answers: {}, outcomes: {}, done: false,
     deadline: mode === 'mock' ? Date.now() + ids.length * 144_000 : null };
   if (mode === 'boss') {
-    state.active.battle = newBattle();
+    state.active.battle = newBattle(dragonId);
     state.active.battleFilters = { ...battleFilters };
     battleIntro = true;
   }
@@ -664,6 +693,11 @@ function finish(timedOut = false) {
     active.noDamageBonus = active.battle.playerHP === playerMaxHP;
     state.gems += 15 + (active.noDamageBonus ? 8 : 0);
     state.bosses += 1;
+    const { id } = dragonFor(active.battle);
+    const previousWins = state.dragonWins[id] || 0;
+    active.firstDragonWin = previousWins === 0;
+    state.dragonWins[id] = previousWins + 1;
+    if (active.firstDragonWin) state.bonusTickets += 1;
   }
   active.perfect = hits === active.ids.length && hits >= 3;
   if (active.perfect) state.gems += 12;
@@ -770,10 +804,12 @@ document.addEventListener('click', event => {
     else start(dailyQuestionSet(questions, japanDate()), 'challenge');
   }
   else if (what === 'resume' && active) go('play');
-  else if (what === 'boss-start' || what === 'boss-rematch') {
+  else if (['boss-start','boss-rematch','boss-frost'].includes(what)) {
     const battleFilters = what === 'boss-rematch' ? active?.battleFilters || defaultFilters : defaultFilters;
+    const dragonId = what === 'boss-frost' ? 'frost' : what === 'boss-rematch' ? dragonFor(active?.battle).id : 'thunder';
+    if (dragonId === 'frost' && !state.dragonWins.thunder) return;
     const ids = buildQueue(questions, state, battleFilters, battleRounds);
-    if (ids.length === battleRounds) start(ids, 'boss', { battleFilters });
+    if (ids.length === battleRounds) start(ids, 'boss', { battleFilters, dragonId });
   } else if (what === 'battle-guard' && active?.battle && !active.done) {
     if (!armGuard(active.battle)) return;
     save();

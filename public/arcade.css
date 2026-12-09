@@ -321,3 +321,17 @@
 }
 button.challenge-link { border: 0; width: 100%; text-align: left; }
 button.challenge-link:disabled { opacity: .65; }
+
+.slot-duplicate {
+  display: inline-flex; gap: 5px; align-items: center; border-radius: 7px;
+  background: #46215f; color: #fff4c6; border: 1px solid #a779b3;
+  padding: 3px 6px; margin: 5px 0 1px; font-size: 11px; font-weight: 800;
+}
+.slot-total strong { display: inline-block; animation: slot-total-pop .55s cubic-bezier(.2,.8,.26,1.22) both; }
+@keyframes slot-total-pop {
+  from { scale: .7; opacity: .5; }
+  57% { scale: 1.2; text-shadow: 0 0 18px #ffae87; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slot-total strong { animation: none; }
+}

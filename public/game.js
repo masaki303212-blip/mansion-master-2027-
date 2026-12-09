@@ -24,7 +24,7 @@ export const level = state => 1 + Math.floor(state.xp / 100);
 export const initialState = () => ({
   xp: 0, gems: 0, combo: 0, best: 0, attempts: [], review: {}, inventory: {},
   drawDay: '', dailyDraws: 0, spinsUsed: 0, bonusTickets: 0, lastSpin: null, sound: false, stage: 0,
-  bosses: 0, challengePrizeDay: '', missionClaims: {}, active: null
+  bosses: 0, dragonWins: { thunder: 0, frost: 0 }, challengePrizeDay: '', missionClaims: {}, active: null
 });
 
 export function applyAnswer(state, question, selected, mode, now = Date.now()) {
@@ -130,9 +130,11 @@ export function claimSpin(state, source, now = Date.now(), random = Math.random)
     const base = tier === 'jackpot' ? 8 : tier === 'rare' ? 4 : 1;
     return base + Math.floor(random() * 4);
   });
-  const gems = reelValues.reduce((sum, value) => sum + value, 0);
+  const installed = installItem(state, item);
+  const duplicateBonus = installed.isNew ? 0 : tier === 'jackpot' ? 12 : tier === 'rare' ? 8 : 4;
+  const gems = reelValues.reduce((sum, value) => sum + value, duplicateBonus);
   state.gems += gems;
-  state.lastSpin = { ...installItem(state, item), source, tier, reelValues, gems };
+  state.lastSpin = { ...installed, source, tier, reelValues, duplicateBonus, gems };
   return state.lastSpin;
 }
 

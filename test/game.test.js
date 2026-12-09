@@ -184,3 +184,26 @@ test('a surviving player can still lose on the round limit if the dragon has HP 
   assert.equal(battleResult(survivor, 4), null);
   assert.equal(battleResult(survivor, 5), 'loss');
 });
+
+test('the frost dragon has its own HP and a two-damage ice attack in its second phase', () => {
+  const battle = newBattle('frost');
+  assert.equal(battle.dragonHP, 10);
+  for (let i = 0; i < 3; i += 1) battleTurn(battle, true);
+  assert.equal(battle.dragonHP, 2);
+  assert.equal(battleResult(battle, 3), null);
+  assert.equal(battleTurn(battle, false).kind, 'frost');
+  assert.equal(battle.playerHP, 1);
+  assert.equal(battleTurn(battle, true).damage, 2);
+  assert.equal(battleResult(battle, 5), 'win');
+});
+
+test('duplicate slot items keep the item count and credit the tier bonus once', () => {
+  const state = initialState();
+  const first = claimSpin(state, 'daily', now, () => .98);
+  const duplicate = claimSpin(state, 'daily', now, () => .98);
+  assert.equal(first.duplicateBonus, 0);
+  assert.equal(duplicate.duplicateBonus, 12);
+  assert.equal(duplicate.gems, duplicate.reelValues.reduce((sum, value) => sum + value, 12));
+  assert.equal(state.inventory.star, 2);
+  assert.equal(state.gems, first.gems + duplicate.gems);
+});

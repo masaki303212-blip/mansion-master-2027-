@@ -100,14 +100,15 @@
 }
 .battle-bottom { align-items: center; margin-top: 5px; }
 .player-health { display: flex; gap: 6px; align-items: center; min-width: 0; color: #f6e4ff; font-size: 12px; font-weight: 850; }
-.player-health span { display: flex; gap: 2px; }
-.player-health i { display: inline-flex; color: #bfb1c8; opacity: .56; }
-.player-health i.full { color: #9ff3ff; opacity: 1; filter: drop-shadow(0 0 3px #6ed6fd85); }
 .button.battle-guard {
   min-height: 36px; padding: 3px 8px; font-size: 11.5px; color: #c4f7ff; background: #172b4b;
   border: 1px solid #5f9ac9;
 }
-.button.battle-guard:disabled { color: #eeddf5; background: #2f1e3f; border-color: #665379; }
+.battle-guard-state {
+  display: inline-flex; min-height: 36px; align-items: center; gap: 5px; padding: 3px 8px;
+  color: #e5daef; background: #2f1e3f; border: 1px solid #665379;
+  border-radius: 10px; font-size: 11.5px; font-weight: 750;
+}
 .battle-notice {
   position: relative; min-height: 18px; margin-top: 4px; color: #ffe6bb;
   font-size: 10.5px; font-weight: 800; text-align: center;
@@ -219,4 +220,101 @@
 .battle-result-hp span {
   padding: 3px 6px; border: 1px solid #dfd0ed; border-radius: 7px; background: #fff8;
   color: #4c345c; font-size: 11px; font-weight: 800;
+}
+
+/* Keep questions closer while choosing an answer. Open the arena back up for the attack. */
+.battle-status-line { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-height: 22px; }
+.battle-status-line .battle-notice { text-align: left; margin-top: 1px; }
+.critical-charge {
+  flex: none; display: inline-flex; gap: 3px; align-items: center; padding: 2px 5px;
+  border: 1px solid #746088; border-radius: 5px;
+  background: #2b1b40; color: #f7e4ff; font-size: 10px; font-weight: 850;
+}
+.critical-charge.charged {
+  color: #352232; background: #ffe494; border-color: #ffedaa;
+  box-shadow: 0 0 12px #ffd68174;
+}
+.player-health strong b { color: #adf7ff; }
+.player-health.last-heart strong b { color: #ffbbd0; }
+.player-health > svg { color: #a4f0ff; }
+.battle-scene[data-move="critical"] .battle-damage strong {
+  color: #fff3a3;
+  text-shadow: 0 2px 0 #674220, 0 0 18px #ffb869;
+  font-size: clamp(39px, 10vw, 68px);
+}
+.battle-scene[data-move="critical"] .battle-status-line {
+  animation: critical-caption .55s ease both;
+}
+@keyframes critical-caption { 35% { color: #fff5c1; filter: brightness(1.6); } }
+
+.dragon-frost { border-color: #3387a5; }
+.dragon-frost .battle-terrain {
+  background: linear-gradient(180deg,#051e39d4,#12285933 55%,#0f2248e6),
+    url('/assets/battle-arena.webp') center 58% / cover;
+}
+.dragon-frost .dragon-meter span { background: linear-gradient(90deg,#26a5e2,#9ef3ff); }
+.dragon-frost .dragon-meter { border-color: #67bad9; }
+.dragon-frost .dragon-rage { background: #103c68; color: #e4f9ff; border-color: #72cede; }
+.dragon-frost.is-enraged .dragon-aura {
+  border-color: #99e5ff; background: radial-gradient(ellipse,#7edfefa6 2%,#54acc928 58%,transparent 72%);
+  box-shadow: 0 0 21px #52c2f58a;
+}
+.battle-scene[data-move="frost"] .battle-effect, .dragon-frost[data-move="guard"] .battle-effect {
+  inset: 6% 18% 2% 8%;
+  background: repeating-linear-gradient(154deg,transparent 5%,#87e7ff 8%,#d5f9ff 10%,transparent 13%,#498dfb 16%);
+  clip-path: polygon(100% 10%,71% 33%,52% 43%,21% 45%,27% 59%,0 72%,10% 85%,41% 87%,63% 55%);
+  filter: drop-shadow(0 0 9px #74d9ff);
+  animation: dragon-flame .68s ease-out both;
+}
+.battle-scene[data-move="frost"] .player-fighter { animation: player-recoil .68s ease-out both; }
+.battle-scene[data-move="frost"] .dragon-fighter img { animation: dragon-charge .64s ease-out both; }
+
+.frost-card {
+  display: flex; min-height: 73px; align-items: center; padding: 7px 10px; gap: 9px; overflow: hidden;
+  color: #e9faff; border: 1px solid #76cce5; border-radius: 13px; margin-bottom: 10px;
+  background: linear-gradient(110deg,#102c4b,#194d72 82%);
+}
+.frost-card img { width: 74px; height: 55px; object-fit: contain; }
+.frost-card.is-locked img { filter: grayscale(.7); opacity: .7; }
+.frost-card div { display: grid; margin-right: auto; gap: 1px; }
+.frost-card strong { font-size: 17px; line-height: 1.25; }
+.frost-card small { color: #d3f3ff; font-size: 11px; }
+.button.frost-start { color: #112b4a; background: linear-gradient(#ccfaff,#7be5f4); border: 1px solid #b0effb; }
+.button.frost-start:hover { background: #d8fbff; }
+.mansion-trophies {
+  position: absolute; display: flex; gap: 1px; left: 7%; bottom: 12%; align-items: end; pointer-events: none;
+  padding: 1px 4px; background: #f6eeffc7; border: 1px solid #ddc5fb; border-radius: 11px;
+  box-shadow: 0 3px 7px #3a236b4f;
+}
+.mansion-art .mansion-trophies img { width: 38px; height: 25px; margin: 0; object-fit: contain; mix-blend-mode: normal; }
+.trophy-gallery { margin-top: 18px; }
+.trophy-gallery h2 { margin: 0 0 6px; font-size: 17px; }
+.trophy-gallery > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+.trophy-card, .trophy-reveal {
+  display: flex; gap: 6px; align-items: center; color: #40235a;
+  font-size: 13px; text-align: left; padding: 4px 7px;
+}
+.trophy-card img,.trophy-reveal img { width: 51px; height: 39px; object-fit: contain; }
+.trophy-reveal {
+  width: fit-content; margin: 8px auto; border: 1px solid #e8bd67; border-radius: 10px;
+  background: #fff3cc; animation: trophy-rise .65s both;
+}
+.trophy-reveal div { display: grid; }
+.trophy-reveal small { font-size: 10px; color: #6d502f; }
+@keyframes trophy-rise { from { transform: scale(.85) translateY(7px); opacity: 0; } }
+
+@media (max-width: 530px) {
+  .battle-live:not(.battle-resolved) { min-height: 178px; margin-bottom: 8px; }
+  .battle-live:not(.battle-resolved) .battle-fighters { flex-basis: 92px; }
+  .battle-live:not(.battle-resolved) .player-fighter { width: min(68%,85px); }
+  .battle-status-line .battle-notice { font-size: 10px; }
+  .quiz-screen:has(.battle-live) > .back-link { margin-bottom: 8px; }
+}
+@media (max-width: 365px) {
+  .battle-live:not(.battle-resolved) { min-height: 154px; }
+  .battle-live:not(.battle-resolved) .battle-fighters { flex-basis: 73px; }
+  .quiz-screen:has(.battle-live) .question-panel h1 { font-size: 18px; line-height: 1.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-scene[data-move="critical"] .battle-status-line, .trophy-reveal { animation: none; }
 }

@@ -1,5 +1,6 @@
 // Lucide icons, ISC license.
 export default {
+  "Lock": "<rect x='4' y='11' width='16' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/>",
   "Waves": "<path d='M2 7c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 17c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2'/>",
   "Volume2": "<path d='M11 5 6 9H3v6h3l5 4z'/><path d='M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12'/>",
   "VolumeX": "<path d='M11 5 6 9H3v6h3l5 4z'/><path d='m16 9 6 6m0-6-6 6'/>",
