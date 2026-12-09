@@ -207,37 +207,14 @@
 .challenge-link strong { font-size: 14px; font-weight: 900; line-height: 1.25; }
 .challenge-link small { color: #e4daf6; font-size: 11px; }
 .challenge-link:hover { filter: brightness(1.15); }
-.rush-link {
+.daily-link {
   background: linear-gradient(90deg,#091832 16%,#14264c91 73%),url('/assets/rush-arena.webp') right 54% / 100% auto;
   box-shadow: inset 0 0 0 1px #355f96;
 }
-.rush-link > svg:first-child { color: #88f2ff; }
+.daily-link > svg:first-child { color: #88f2ff; }
 .mission-link { background: linear-gradient(123deg,#3b1d4e,#681c57 82%); box-shadow: inset 0 0 0 1px #935a9b; }
 .mission-link > svg:first-child,.mission-link.ready small { color: #ffe39c; }
 .mission-link.ready { box-shadow: inset 0 0 0 1px #f5bd65,0 0 10px #ef8e4b50; }
-.rush-cover {
-  position: relative; display: flex; align-items: center; min-height: 295px; isolation: isolate; overflow: hidden;
-  border-radius: 18px; color: #fff; background: #081a37; border: 1px solid #365381; padding: 22px; margin-bottom: 14px;
-}
-.rush-cover img { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; object-position: center 48%; z-index: -2; animation: arena-zoom .7s both; }
-.rush-cover::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#081936 14%,#081936a9 47%,#08193600 77%); }
-.rush-cover h2 { font: 950 76px/.96 system-ui,sans-serif; letter-spacing: -.09em; margin: 5px 0 9px; color: #baf9ff; text-shadow: 0 0 20px #23a9d765; }
-.rush-cover h2 span { font-size: 29px; letter-spacing: 0; margin-left: 6px; }
-.rush-cover p { color: #e8f4ff; font-size: 12px; }
-.rush-cover p:first-child { color: #93e9ff; font-weight: 850; }
-.rush-cover .button { margin-top: 13px; background: #b0f3ff; color: #142950; border-color: #e0fdff; }
-.rush-record { padding: 11px 15px; display: flex; align-items: center; gap: 12px; }
-.rush-record > strong { margin-right: auto; font-size: 22px; }
-.rush-record > strong small { font-size: 12px; }
-.rush-score { display: flex; gap: 9px; align-items: center; padding: 7px 10px; border-radius: 9px; color: #d5fcff; background: #132952; margin: 8px 0; }
-.rush-score > span { font: 800 12px system-ui,sans-serif; letter-spacing: .09em; }
-.rush-score > strong { font-size: 23px; font-variant-numeric: tabular-nums; }
-.rush-score > b { margin-left: auto; color: #ffe1a0; }
-.rush-play .clock { background: #ddf6ff; padding: 4px 8px; border-radius: 7px; color: #194c71; }
-.rush-play .clock.rush-low { color: #8f193c; background: #ffe0ec; }
-.rush-feedback { border-radius: 8px; padding: 7px 9px; margin-top: 8px; font-weight: 850; }
-.rush-feedback.hit { background: #e2f7ef; color: #08715d; }
-.rush-feedback.miss { background: #ffe9ee; color: #903250; }
 .result-hero.perfect-result { position: relative; overflow: hidden; background: radial-gradient(ellipse at top,#fff1ad,#f7e7ff 72%); border-color: #dbb565; }
 .perfect-result > h2 { animation: caption-pop .64s both; }
 .perfect-tag { display: inline-block; margin: 3px; padding: 3px 9px; border: 1px solid #ebcc82; border-radius: 8px; background: #fff6d6; color: #75420d; font-weight: 850; }
@@ -278,10 +255,6 @@
   .challenge-link strong { font-size: 12px; }
   .challenge-link > svg:first-child { width: 17px; }
   .challenge-link > svg:last-child { width: 12px; }
-  .rush-cover { padding: 13px; min-height: 230px; }
-  .rush-cover img { object-position: 63% center; }
-  .rush-cover::after { background: linear-gradient(90deg,#081936f3 7%,#081936c9 33%,#08193600 89%); }
-  .rush-cover h2 { font-size: 62px; }
   .mission-grid { grid-template-columns: 1fr; gap: 6px; }
   .mission-card { grid-template-columns: 36px 1fr auto; align-items: center; column-gap: 8px; row-gap: 4px; }
   .mission-card h2 { font-size: 13px; }
@@ -295,7 +268,7 @@
   .mission-chest .button { font-size: 11px; padding: 5px 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rush-cover img,.perfect-result h2,.mansion-reveal,.fountain-sheen { animation: none; }
+  .perfect-result h2,.mansion-reveal,.fountain-sheen { animation: none; }
 }
 .installed-decorations { position: absolute; inset: 0; margin: 0; pointer-events: none; }
 .installed-decorations > span { position: absolute; filter: drop-shadow(0 2px 4px #43245d80); }
@@ -343,3 +316,26 @@
 .answer-dock-visible main.shell:has(.ticket-reward) { padding-bottom: calc(166px + env(safe-area-inset-bottom)); }
 .result-actions,.reward-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
 .slot-return { margin: 0 0 13px; }
+
+.home-due { display: block; margin-top: 5px; color: #573a7a; font-size: 11px; }
+.daily-cover {
+  display: flex; position: relative; isolation: isolate; overflow: hidden; flex-direction: column;
+  justify-content: center; min-height: 254px; background: #e9e2ff; color: #241735;
+  border: 1px solid #dcd2f2; border-radius: 17px; padding: 19px;
+}
+.daily-cover img {
+  position: absolute; z-index: -2; right: 0; top: 0; width: 63%; height: 100%; object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.daily-cover::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#e9e2ff 10%,#e9e2ff 34%,#e9e2ff33 66%,transparent 85%); }
+.daily-cover h2 { font-size: clamp(22px, 4vw, 39px); margin: 3px 0 5px; }
+.daily-cover p { font-size: 12px; color: #4e3d70; }
+.daily-cover p:first-child { font-weight: 900; }
+.daily-cover .button { margin-top: 14px; }
+@media (max-width: 530px) {
+  .daily-cover { min-height: 225px; padding: 12px; }
+  .daily-cover img { width: 58%; right: -4%; }
+  .daily-cover::after { background: linear-gradient(90deg,#e9e2ff 10%,#e9e2ffeb 34%,#e9e2ff77 56%,transparent 87%); }
+}
+button.challenge-link { border: 0; width: 100%; text-align: left; }
+button.challenge-link:disabled { opacity: .65; }

@@ -1,6 +1,6 @@
 import icons from './icons.js';
 import { supabaseUrl, supabaseKey } from './config.js';
-import { topics, items, stages, initialState, japanDate, level, applyAnswer, studyStats, reviewQueue, buildQueue, spinBalance, claimSpin, mansionStage, mansionImages, comboRewards, missionStatus, claimMission, rushDuration, scoreRush, rushRank } from './game.js';
+import { topics, items, stages, initialState, japanDate, level, applyAnswer, studyStats, reviewQueue, buildQueue, spinBalance, claimSpin, mansionStage, mansionImages, comboRewards, missionStatus, claimMission, rushRank, dailyQuestionSet, claimChallengePrize, freeSpinsLeft, freeSpinsPerDay, quickQuestionSet } from './game.js';
 import { particles, sound, openReels, animateAnswer } from './arcade.js';
 
 const storageKey = 'mansion-master-2027-v1';
@@ -10,7 +10,7 @@ const toast = document.querySelector('#toast');
 const modes = {
   quiz: ['一問一答', 'BookOpen', 'purple', '過去問を中心に、1問ずつ学習'],
   review: ['復習', 'RotateCcw', 'mint', '苦手な問題を、最適なタイミングで'],
-  rush: ['60秒ラッシュ', 'Zap', 'blue', '連答でスコアを伸ばすタイムアタック'],
+  challenge: ['今日の5問', 'CalendarDays', 'blue', '毎日変わる制限時間なしの5問'],
   boss: ['ボス戦', 'Swords', 'pink', '5問に挑戦。4問正解でボス撃破！'],
   mock: ['模擬試験', 'ClipboardList', 'blue', 'タイマー付きで実力チェック'],
   gacha: ['ごほうびスロット', 'Gift', 'gold', '3つのリールでアイテムとジェムを獲得'],
@@ -21,7 +21,7 @@ const tabs = {
   home: ['ホーム', 'House'], quiz: ['学習', 'BookOpen'], review: ['復習', 'RotateCcw'],
   mansion: ['マイマンション', 'Building2'], stats: ['成績', 'ChartNoAxesColumnIncreasing']
 };
-const activeModes = { quiz: '一問一答', review: '復習', boss: 'ボス戦', mock: '模擬試験', rush: '60秒ラッシュ' };
+const activeModes = { quiz: '一問一答', review: '復習', boss: 'ボス戦', mock: '模擬試験', challenge: '今日の5問', rush: '60秒ラッシュ' };
 const defaultFilters = { exam: 'all', topic: 'all', source: 'all', archive: false };
 const examNames = ['マンション管理士', '管理業務主任者'];
 const quickLength = 5;
@@ -35,7 +35,11 @@ let toastTimer;
 
 function loadState() {
   try {
-    return { ...initialState(), ...JSON.parse(localStorage.getItem(storageKey)) };
+    const saved = { ...initialState(), ...JSON.parse(localStorage.getItem(storageKey)) };
+    if (saved.active?.mode === 'rush' && !saved.active.done) {
+      saved.active = { ...saved.active, mode: 'quiz', deadline: null };
+    }
+    return saved;
   } catch {
     return initialState();
   }
@@ -63,7 +67,8 @@ const action = (name, label, classes = 'button primary', disabled = false) => `<
 const progress = (value, label) => `<div class="progress" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}"><span style="width:${value}%"></span></div>`;
 
 function route() {
-  const name = location.hash.slice(1);
+  const hash = location.hash.slice(1);
+  const name = hash === 'rush' ? 'challenge' : hash;
   return Object.hasOwn(tabs, name) || Object.hasOwn(modes, name) || ['play', 'results', 'missions'].includes(name) ? name : 'home';
 }
 
@@ -91,7 +96,7 @@ function renderChrome(page) {
       <button class="settings" data-action="settings" aria-label="設定とアプリ情報">${icon('Settings', 20)}</button>
     </div>`;
   const selected = ['play','results'].includes(page) ? (state.active?.mode === 'review' ? 'review' : 'quiz')
-    : ['boss','mock','rush'].includes(page) ? 'quiz' : page === 'gacha' ? 'mansion' : page === 'missions' ? 'home' : page;
+    : ['boss','mock','challenge'].includes(page) ? 'quiz' : page === 'gacha' ? 'mansion' : page === 'missions' ? 'home' : page;
   document.querySelector('#nav').innerHTML = Object.entries(tabs).map(([key, [label, symbol]]) => `
     <a href="${key === 'home' ? '#' : '#' + key}" ${selected === key ? 'aria-current="page"' : ''}>
       <span>${icon(symbol, 21)}</span><b>${label}</b>
@@ -112,7 +117,8 @@ function home() {
         <div class="hero-tag">${icon('Sparkles', 15)} 2027年度 ダブル合格へ</div>
         <h1>学んで育てる、<br>合格マンション。</h1>
         <p>マンション管理士・管理業務主任者<br class="mobile-break">のダブル合格をめざそう。</p>
-        ${action('quick', (state.active && !state.active.done ? '学習の続き' : 'まずは5問') + ' ' + icon('ArrowRight', 18))}
+        ${action('quick', (state.active && !state.active.done ? '学習の続き' : 'まずは5問') + ' ' + icon('ArrowRight', 18), 'button primary', !bankReady)}
+        ${due && (!state.active || state.active.done) ? '<small class="home-due">復習の時期が来た問題から出題します</small>' : ''}
       </div>
     </section>
     <section class="status-grid" aria-label="今日の学習状況">
@@ -135,7 +141,7 @@ function home() {
     ${arcadeEntrance()}
     <section class="mode-section"  aria-labelledby="mode-title">
       <div class="section-heading"><div><h2 id="mode-title">学習メニュー</h2><p>今日の学びを選ぼう</p></div></div>
-      <div class="mode-grid">${Object.entries(modes).filter(([key]) => key !== 'rush').map(([key, row]) => key === 'gacha' ? modeCard('mansion', ['マンション育成', 'Building2', 'gold', 'ジェムとアイテムでグレードアップ']) : modeCard(key, row, key === 'review' && due ? `${due}問` : '')).join('')}</div>
+      <div class="mode-grid">${Object.entries(modes).filter(([key]) => key !== 'challenge').map(([key, row]) => key === 'gacha' ? modeCard('mansion', ['マンション育成', 'Building2', 'gold', 'ジェムとアイテムでグレードアップ']) : modeCard(key, row, key === 'review' && due ? `${due}問` : '')).join('')}</div>
     </section>`;
 }
 
@@ -143,28 +149,27 @@ function challengeLinks() {
   const { missions, chestReady, chestClaimed } = missionStatus(state);
   const available = missions.some(row => row.count === row.target && !row.claimed) || (chestReady && !chestClaimed);
   return `<div class="challenge-links">
-    <a href="#rush" class="challenge-link rush-link">${icon('Zap',23)}<span><strong>60秒ラッシュ</strong><small>ベスト ${state.rushBest} 点</small></span>${icon('ChevronRight',16)}</a>
-    <a href="#missions" class="challenge-link mission-link ${available ? 'ready' : ''}">${icon('Gift',23)}<span><strong>今日のミッション</strong><small>${available ? '報酬を受け取れる！' : missions.filter(row => row.claimed).length + ' / 3 達成'}</small></span>${icon('ChevronRight',16)}</a>
+    <button type="button" data-action="start-challenge" class="challenge-link daily-link" ${bankReady ? '' : 'disabled'}>${icon('CalendarDays',23)}<span><strong>今日の5問</strong><small>${state.challengePrizeDay === japanDate() ? '今日の報酬を獲得済み' : '時間制限なし'}</small></span>${icon('ChevronRight',16)}</button>
+    ${available ?
+      `<button type="button" data-action="claim-ready" class="challenge-link mission-link ready">${icon('Gift',23)}<span><strong>ミッション報酬</strong><small>まとめて受け取る</small></span>${icon('ChevronRight',16)}</button>` :
+      `<a href="#missions" class="challenge-link mission-link">${icon('Gift',23)}<span><strong>今日のミッション</strong><small>${missions.filter(row => row.claimed).length} / 3 達成</small></span>${icon('ChevronRight',16)}</a>`}
   </div>`;
 }
 
-function rush() {
-  const last = state.active?.mode === 'rush' ? state.active : null;
-  return screen('60秒ラッシュ','解答すると自動で次の問題へ。解説はラウンド終了後に確認できます。','Zap','blue', `
-    <section class="rush-cover">
-      <img src="/assets/rush-arena.webp" alt="">
+function dailyChallenge() {
+  const last = state.active?.mode === 'challenge' ? state.active : null;
+  const cleared = state.challengePrizeDay === japanDate();
+  return screen('今日の5問','1問ずつ、解説を読みながら自分のペースで。','CalendarDays','blue', `
+    <section class="daily-cover">
+      <img src="/assets/mansion-sky.webp" alt="">
       <div>
-        <p>タイムアタック</p>
-        <h2>60<span>秒</span></h2>
-        <p>連続正解で得点アップ。120点でSランク。</p>
-        ${last && !last.done && last.deadline > Date.now() ? action('resume', 'ラッシュに戻る', 'button primary') :
-          action('start-rush', icon('Zap',18) + ' ラッシュ開始', 'button primary')}
+        <p>制限時間なし</p>
+        <h2>3問正解でクリア</h2>
+        <p>${cleared ? '今日のクリア報酬は獲得済みです。' : 'クリア報酬：8ジェムとスロット券1枚'}</p>
+        ${last && !last.done ? action('resume','続きから', 'button primary') :
+          action('start-challenge', cleared ? 'もう一度解く' : '今日の5問を解く', 'button primary')}
       </div>
-    </section>
-    <div class="panel rush-record">
-      <span>${icon('Trophy',25)} 自己ベスト</span><strong>${state.rushBest}<small> 点</small></strong>
-      ${last?.done ? routeLink('results','前回の結果','text-link','ChevronRight') : ''}
-    </div>`);
+    </section>`);
 }
 
 function missions() {
@@ -189,7 +194,7 @@ function missions() {
 
 function arcadeEntrance() {
   const { tickets, charge, goal } = spinBalance(state);
-  const available = tickets + Number(state.drawDay !== japanDate());
+  const available = tickets + freeSpinsLeft(state);
   const message = available ? `今すぐ回せる · ${available}回` : `正解でチャージ · ${charge}/${goal}`;
   return `<a class="arcade-entrance" href="#gacha">
     <span class="mini-reels" aria-hidden="true">${reelSymbols.map(([name]) => `<i>${icon(name,18)}</i>`).join('')}</span>
@@ -259,7 +264,7 @@ function review() {
 }
 
 function gacha() {
-  const ready = state.drawDay !== japanDate();
+  const free = freeSpinsLeft(state);
   const { tickets, charge, goal } = spinBalance(state);
   const last = items.find(item => item.id === state.lastSpin?.itemId);
   return screen('ごほうびスロット', 'リールを止めて、アイテムとジェムをゲット。', 'Gift', 'gold', `
@@ -268,12 +273,12 @@ function gacha() {
       <div class="slot-machine-copy">
         <div class="slot-machine-reels" aria-hidden="true">${reelSymbols.map(([name]) => `<i>${icon(name,30)}</i>`).join('')}</div>
         <div class="slot-buttons">
-          ${action('draw', icon('Gift', 19) + (ready ? ' 無料で1回引く' : ' 本日の無料分は使用済み'), 'button slot-spin', !ready)}
+          ${action('draw', icon('Gift', 19) + (free ? ` 無料で回す · 残り${free}回` : ' 本日の無料分は使用済み'), 'button slot-spin', !free)}
           ${action('ticket-spin', icon('Zap', 19) + ` 獲得した券で回す · ${tickets}枚`, 'button slot-ticket', !tickets)}
         </div>
         <div class="slot-charge"><span>正解チャージ</span><span>${charge} / ${goal} 問</span></div>
         ${progress(Math.floor(charge * 100 / goal), 'スロット券までの正解チャージ')}
-        <p>3問正解で1枚。無料分は毎日0:00（日本時間）に更新。</p>
+        <p>無料は毎日${freeSpinsPerDay}回。使い切ったあとも、3問正解ごとに券で回せます。</p>
         ${last ? `<p class="slot-last">前回の獲得　${last.name} · +${state.lastSpin.gems}ジェム</p>` : ''}
       </div>
     </section>
@@ -293,7 +298,7 @@ function arcadeDialog() {
 }
 
 function showSpin(reward) {
-  arcadeDialog();
+  if (!dialog.open) arcadeDialog();
   dialog.innerHTML = `<section class="slot-scene">
     <h2 id="arcade-title">リールを止めろ！</h2>
     <div class="slot-reels">${reelSymbols.map(([name, label], index) => `<div class="slot-column">
@@ -302,7 +307,7 @@ function showSpin(reward) {
     </div>`).join('')}</div>
     <button type="button" class="slot-skip" data-skip>結果を見る</button>
   </section>`;
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
   openReels(dialog, reward.reelValues, () => {
     showItemReward(reward, 'spin');
   }, state.sound);
@@ -312,6 +317,7 @@ function showItemReward(reward, source) {
   const item = items.find(row => row.id === reward.itemId);
   const chest = source === 'chest';
   const changed = reward.after > reward.before;
+  const repeat = chest ? '' : nextSpinSource(reward.source);
   const title = chest ? '宝箱オープン！' : reward.tier === 'jackpot' ? 'ジャックポット！' : item.rarity + '獲得！';
   dialog.innerHTML = `<section class="slot-scene slot-result ${reward.tier || 'rare'}">
     <div class="slot-reward-icon">${chip(item.icon,item.color,37)}${particles(28)}</div>
@@ -326,6 +332,7 @@ function showItemReward(reward, source) {
     <p class="slot-total">${icon('Gem',24)} +${reward.gems} ジェム</p>
     <div class="reward-actions">
       ${action('close', route() === 'play' ? '学習に戻る' : '受け取る', 'button slot-spin')}
+      ${repeat ? action('repeat-' + repeat, repeat === 'daily' ? 'もう1回（無料）' : 'もう1回（券1枚）', 'button slot-ticket') : ''}
       ${changed ? action('see-mansion', '外観を見る', 'button slot-ticket') : ''}
     </div>
   </section>`;
@@ -335,6 +342,14 @@ function showItemReward(reward, source) {
   }
   sound(changed || chest || reward.tier === 'jackpot' ? 'jackpot' : 'reveal', state.sound);
   dialog.querySelector('[data-action="close"]').focus();
+}
+
+function nextSpinSource(preferred) {
+  const tickets = spinBalance(state).tickets > 0;
+  if (route() === 'play') return tickets ? 'ticket' : '';
+  if (preferred === 'ticket' && tickets) return 'ticket';
+  if (freeSpinsLeft(state) > 0) return 'daily';
+  return tickets ? 'ticket' : '';
 }
 
 function collection() {
@@ -430,22 +445,19 @@ function play() {
   if (!q) return emptyPlay();
   const mock = active.mode === 'mock';
   const boss = active.mode === 'boss';
-  const speed = active.mode === 'rush';
-  const score = speed ? scoreRush(active.outcomes) : 0;
   const selected = active.answers[q.id];
   const revealed = !mock && selected !== undefined;
   const hitCount = Object.values(active.outcomes).filter(item => item.correct).length;
   const doneCount = Object.keys(active.answers).length;
   const { charge, goal, tickets } = spinBalance(state);
-  return `<section class="screen quiz-screen ${speed ? 'rush-play' : ''}">
-    <button class="back-link" data-action="pause">${icon('ArrowLeft',16)} ${speed ? 'ラッシュを離れる' : '中断する'}</button>
+  return `<section class="screen quiz-screen">
+    <button class="back-link" data-action="pause">${icon('ArrowLeft',16)} 中断する</button>
     <div class="quiz-meta"><span class="hero-tag">${icon(modes[active.mode][1],16)} ${activeModes[active.mode]}</span>
-      ${mock || speed ? `<span class="clock">${icon('Clock',19)} <strong id="timer">${formatTime(active.deadline - Date.now())}</strong></span>` :
+      ${mock ? `<span class="clock">${icon('Clock',19)} <strong id="timer">${formatTime(active.deadline - Date.now())}</strong></span>` :
         `<span class="combo ${state.combo >= 3 ? 'combo-fever' : ''}">${icon('Flame',19)} ${state.combo} コンボ${state.combo >= 3 ? ' · FEVER' : ''}</span>`}</div>
-    ${speed ? `<div class="rush-score"><span>SCORE</span><strong>${score}</strong><b>ランク ${rushRank(score)}</b></div>` : ''}
     ${boss ? battleScene(Math.max(0, 4 - hitCount)) : ''}
-    ${mock || speed ? '' : comboMeter()}
-    ${mock || speed ? '' : `<a href="#gacha" class="quiz-slot-link">${icon('Gift',15)} スロット券 <b>${tickets}枚</b><span>チャージ ${charge}/${goal}</span></a>`}
+    ${mock ? '' : comboMeter()}
+    ${mock ? '' : `<a href="#gacha" class="quiz-slot-link">${icon('Gift',15)} スロット券 <b>${tickets}枚</b><span>チャージ ${charge}/${goal}</span></a>`}
     <div class="quiz-progress"><span>問題 ${active.index + 1} / ${active.ids.length}</span><span>${doneCount}問解答済み</span></div>
     ${progress(toPercent(doneCount, active.ids.length), '解答の進捗')}
     <article class="panel question-panel">
@@ -460,18 +472,16 @@ function play() {
           <span>${['A','B','C','D'][index]}</span><strong>${escapeHtml(word)}</strong>${marker}
         </button>`;
       }).join('')}</div>
-      ${revealed && !speed ? explanation(q, selected, active.outcomes[q.id]) : ''}
-      ${revealed && speed ? `<div class="rush-feedback ${selected === q.answer ? 'hit' : 'miss'}" role="status">${selected === q.answer ? '正解！' : '不正解'}${active.outcomes[q.id].bonusGems ? ` · コンボ報酬 +${active.outcomes[q.id].bonusGems}ジェム` : ''}</div>` : ''}
-      ${mock || speed ? `<div class="quiz-actions">
+      ${revealed ? explanation(q, selected, active.outcomes[q.id]) : ''}
+      ${mock ? `<div class="quiz-actions">
       ${mock ? action('prev', icon('ArrowLeft',16) + ' 前の問題', 'button secondary', active.index === 0) : ''}
       ${active.index < active.ids.length - 1 ? action('next','次の問題 ' + icon('ArrowRight',18),'button primary',!mock && !revealed) :
-        action('finish', mock ? '採点する' : speed && !revealed ? 'ラッシュを終了' : '結果を見る ' + icon('ArrowRight',18), 'button primary', !mock && !speed && !revealed)}
+        action('finish', '採点する', 'button primary')}
       ${mock && active.index < active.ids.length - 1 ? action('finish','途中提出','button plain') : ''}
-      ${speed && !revealed && active.index < active.ids.length - 1 ? action('finish','ラッシュを終了','button plain') : ''}
       </div>` : ''}
       ${mock ? `<div class="question-index" aria-label="問題一覧">${active.ids.map((id,index) => `<button data-action="jump" data-index="${index}" aria-label="問題 ${index+1}" aria-current="${index===active.index}" class="${active.answers[id] !== undefined ? 'answered' : ''}">${index+1}</button>`).join('')}</div>` : ''}
     </article>
-    ${revealed && !speed ? answerDock(active, active.outcomes[q.id]) : ''}
+    ${revealed ? answerDock(active, active.outcomes[q.id]) : ''}
   </section>`;
 }
 
@@ -517,8 +527,9 @@ function results() {
   const score = Number(active.rushScore || 0);
   const perfect = Boolean(active.perfect);
   const heading = boss ? (hits >= 4 ? 'ボス撃破！' : 'もう一度挑戦！') :
-    speed ? (active.record ? '自己ベスト更新！' : 'ラッシュ終了！') : perfect ? 'パーフェクト！' : 'おつかれさまでした！';
-  const celebrate = perfect || active.record || (speed && rushRank(score) === 'S');
+    speed ? (active.record ? '自己ベスト更新！' : 'ラッシュ終了！') : perfect ? 'パーフェクト！' :
+      active.mode === 'challenge' && hits >= 3 ? '今日の5問クリア！' : 'おつかれさまでした！';
+  const celebrate = perfect || active.challengePrize || active.record || (speed && rushRank(score) === 'S');
   const hasMisses = active.ids.some(id => Object.hasOwn(active.answers, id) && active.outcomes[id]?.correct === false);
   return screen('学習結果', activeModes[active.mode] + (active.timedOut ? ' · 制限時間終了' : ''), 'Trophy', 'gold', `
     <div class="panel result-hero ${boss && hits >= 4 ? 'battle-win' : ''} ${celebrate ? 'perfect-result' : ''}">
@@ -527,11 +538,12 @@ function results() {
       <strong>${hits} <small>/ ${active.ids.length} 問正解</small></strong>
       <p>${toPercent(hits,active.ids.length)}% · +${xp} XP${boss && hits >= 4 ? ' · 討伐報酬 +15ジェム' : ''}</p>
       ${perfect ? '<p class="perfect-tag">満点ボーナス ＋12ジェム</p>' : ''}
+      ${active.challengePrize ? '<p class="perfect-tag">今日のクリア報酬 ＋8ジェム・スロット券1枚</p>' : ''}
       ${speed && active.rankBonus ? `<p class="perfect-tag">ランク報酬 ＋${active.rankBonus}ジェム${rushRank(score) === 'S' ? '・スロット券1枚' : ''}</p>` : ''}
       <div class="result-actions">
         ${routeLink('home','ホームへ','button secondary')}
         ${active.quick ? action('quick','もう5問 ' + icon('ArrowRight',18)) :
-          speed ? action('start-rush','もう一度ラッシュ ' + icon('ArrowRight',18)) : routeLink(active.mode,'もう一度挑戦','button primary','ArrowRight')}
+          speed ? routeLink('challenge','今日の5問へ','button primary','ArrowRight') : routeLink(active.mode,'もう一度挑戦','button primary','ArrowRight')}
         ${hasMisses ? action('retry-missed','間違えた問題だけ復習','button secondary') : ''}
       </div>
     </div>
@@ -564,13 +576,13 @@ function settings() {
 function start(ids, mode, { quick = false } = {}) {
   if (!ids.length) return;
   if (state.active && !state.active.done && !window.confirm('進行中のセッションを終了して、新しいセットをはじめますか？')) return;
-  state.active = { ids: ids.map(q => q.id), mode, quick, index: 0, answers: {}, outcomes: {}, done: false,
-    deadline: mode === 'mock' ? Date.now() + ids.length * 144_000 : mode === 'rush' ? Date.now() + rushDuration : null };
+  state.active = { ids: ids.map(q => q.id), mode, quick, date: japanDate(), index: 0, answers: {}, outcomes: {}, done: false,
+    deadline: mode === 'mock' ? Date.now() + ids.length * 144_000 : null };
   save();
   go('play');
 }
 
-function finish(timedOut = false, navigate = true) {
+function finish(timedOut = false) {
   const active = state.active;
   if (!active || active.done) return;
   if (active.mode === 'mock') {
@@ -587,21 +599,12 @@ function finish(timedOut = false, navigate = true) {
   }
   active.perfect = hits === active.ids.length && hits >= 3;
   if (active.perfect) state.gems += 12;
-  if (active.mode === 'rush') {
-    active.rushScore = scoreRush(active.outcomes);
-    active.record = active.rushScore > state.rushBest;
-    state.rushBest = Math.max(state.rushBest, active.rushScore);
-    const rank = rushRank(active.rushScore);
-    active.rankBonus = rank === 'S' ? 10 : rank === 'A' ? 6 : 0;
-    state.gems += active.rankBonus;
-    if (rank === 'S') state.bonusTickets += 1;
-  }
-  if (navigate && (bossWin || active.perfect || active.record)) sound('jackpot', state.sound);
+  active.challengePrize = active.mode === 'challenge' && claimChallengePrize(state, active.date, hits, active.ids.length);
+  if (bossWin || active.perfect || active.challengePrize) sound('jackpot', state.sound);
   active.timedOut = timedOut;
   active.done = true;
   save();
-  if (navigate) go('results');
-  else render();
+  go('results');
 }
 
 function formatTime(milliseconds) {
@@ -613,14 +616,13 @@ function updateTimer() {
   const active = state.active;
   if (!active?.deadline || active.done) return;
   if (Date.now() >= active.deadline) {
-    finish(true, active.mode !== 'rush' || route() === 'play');
+    finish(true);
     return;
   }
   const clock = document.querySelector('#timer');
   if (clock) {
     const remaining = active.deadline - Date.now();
     clock.textContent = formatTime(remaining);
-    if (active.mode === 'rush') clock.parentElement.classList.toggle('rush-low', remaining <= 10_000);
   }
 }
 
@@ -637,8 +639,8 @@ function readFilters(form) {
 function render() {
   const page = route();
   renderChrome(page);
-  if (!bankReady && ['play','results','quiz','review','mock','boss','rush'].includes(page)) return;
-  const screens = { home, review, gacha, mansion, stats, play, results, rush, missions };
+  if (!bankReady && ['play','results','quiz','review','mock','boss','challenge'].includes(page)) return;
+  const screens = { home, review, gacha, mansion, stats, play, results, challenge: dailyChallenge, missions };
   main.innerHTML = screens[page] ? screens[page]() : setup(page);
   document.body.classList.toggle('answer-dock-visible', Boolean(main.querySelector('.answer-dock')));
   const form = document.querySelector('#setup');
@@ -686,8 +688,11 @@ document.addEventListener('click', event => {
   else if (what === 'quick') {
     if (!bankReady) return go('quiz');
     if (active && !active.done) return go('play');
-    start(buildQueue(questions, state, defaultFilters, quickLength), 'quiz', { quick: true });
-  } else if (what === 'start-rush') start(buildQueue(questions, state, defaultFilters, 15), 'rush');
+    start(quickQuestionSet(questions, state, defaultFilters, quickLength), 'quiz', { quick: true });
+  } else if (what === 'start-challenge' && bankReady) {
+    if (active?.mode === 'challenge' && !active.done) go('play');
+    else start(dailyQuestionSet(questions, japanDate()), 'challenge');
+  }
   else if (what === 'resume' && active) go('play');
   else if (what === 'retry-missed' && active?.done) {
     const missed = active.ids.filter(id => Object.hasOwn(active.answers, id) && active.outcomes[id]?.correct === false);
@@ -717,18 +722,6 @@ document.addEventListener('click', event => {
       outcome.spinTicket = spinBalance(state).tickets > previousTickets;
       active.outcomes[q.id] = outcome;
     }
-    if (active.mode === 'rush' && active.index < active.ids.length - 1) {
-      const index = active.index;
-      setTimeout(() => {
-        if (route() !== 'play' || state.active !== active || active.done || active.index !== index) return;
-        if (Date.now() >= active.deadline) return finish(true);
-        active.index += 1;
-        save();
-        render();
-        main.querySelector('h1')?.focus({ preventScroll: true });
-        window.scrollTo(0, 0);
-      }, 720);
-    }
     save();
     render();
     if (active.mode !== 'mock') {
@@ -737,14 +730,27 @@ document.addEventListener('click', event => {
       animateAnswer({ ...outcome, combo: state.combo, boss: damagingHit, leveled: level(state) > previousLevel }, state.sound);
       const bonuses = [];
       if (outcome.bonusGems) bonuses.push('コンボ報酬 +' + outcome.bonusGems + 'ジェム');
-      if (outcome.spinTicket && active.mode === 'rush') bonuses.push('スロット券 +1');
       if (bonuses.length) notify(bonuses.join(' · '));
       if (damagingHit) main.querySelector('.battle-scene')?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
-      else if (!outcome.correct && active.mode !== 'rush') {
+      else if (!outcome.correct) {
         main.querySelector('.explanation')?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
       }
     }
     else main.querySelector(`[data-choice="${chosen}"]`)?.focus({ preventScroll: true });
+  } else if (what === 'claim-ready') {
+    if (dialog.open) return;
+    const now = Date.now();
+    const rewards = missionStatus(state, now).missions.map(row => claimMission(state, row.id, now)).filter(Boolean);
+    const chest = claimMission(state, 'chest', now);
+    const gems = rewards.reduce((sum, reward) => sum + reward.gems, 0);
+    if (!gems && !chest) return;
+    save();
+    render();
+    if (chest) showItemReward({ ...chest, gems: gems + chest.gems }, 'chest');
+    else {
+      sound('reveal', state.sound);
+      notify('ミッション報酬 +' + gems + 'ジェム');
+    }
   } else if (what.startsWith('mission-')) {
     if (dialog.open) return;
     const reward = claimMission(state, what.slice(8));
@@ -766,9 +772,9 @@ document.addEventListener('click', event => {
     if (active.mode === 'mock' && Object.keys(active.answers).length < active.ids.length &&
       !window.confirm('未解答の問題があります。提出しますか？')) return;
     finish();
-  } else if (what === 'draw' || what === 'ticket-spin') {
-    if (dialog.open) return;
-    const reward = claimSpin(state, what === 'draw' ? 'daily' : 'ticket');
+  } else if (['draw','ticket-spin','repeat-daily','repeat-ticket'].includes(what)) {
+    if (dialog.open && !what.startsWith('repeat-')) return;
+    const reward = claimSpin(state, what === 'draw' || what === 'repeat-daily' ? 'daily' : 'ticket');
     if (!reward) return;
     save();
     render();

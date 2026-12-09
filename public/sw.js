@@ -1,4 +1,4 @@
-const cacheName = 'mansion-master-v3';
+const cacheName = 'mansion-master-v4';
 const files = [
   '/', '/styles.css', '/arcade.css', '/app.js', '/arcade.js', '/icons.js', '/game.js', '/config.js', '/questions.json',
   '/manifest.webmanifest', '/assets/mansion.webp', '/assets/guardian.webp', '/assets/rush-arena.webp', '/assets/mansion-garden.webp',

@@ -16,7 +16,6 @@ export const items = [
 export const stages = ['ビギナー邸', 'ガーデンレジデンス', 'スカイレジデンス', 'マスタータワー'];
 export const mansionImages = ['/assets/mansion.webp', '/assets/mansion-garden.webp', '/assets/mansion-sky.webp', '/assets/mansion-master.webp'];
 export const comboRewards = { 3: 3, 5: 5, 10: 10 };
-export const rushDuration = 60_000;
 const day = 86_400_000;
 const intervals = [1, 3, 7, 14, 30, 60];
 
@@ -24,8 +23,8 @@ export const japanDate = (time = Date.now()) => new Date(time + 9 * 3_600_000).t
 export const level = state => 1 + Math.floor(state.xp / 100);
 export const initialState = () => ({
   xp: 0, gems: 0, combo: 0, best: 0, attempts: [], review: {}, inventory: {},
-  drawDay: '', spinsUsed: 0, bonusTickets: 0, lastSpin: null, sound: false, stage: 0,
-  bosses: 0, rushBest: 0, missionClaims: {}, active: null
+  drawDay: '', dailyDraws: 0, spinsUsed: 0, bonusTickets: 0, lastSpin: null, sound: false, stage: 0,
+  bosses: 0, challengePrizeDay: '', missionClaims: {}, active: null
 });
 
 export function applyAnswer(state, question, selected, mode, now = Date.now()) {
@@ -90,6 +89,17 @@ export function buildQueue(questions, state, filters, count) {
 }
 
 const correctPerSpin = 3;
+export const freeSpinsPerDay = 3;
+
+export function freeSpinsLeft(state, now = Date.now()) {
+  return state.drawDay === japanDate(now) ? Math.max(0, freeSpinsPerDay - (state.dailyDraws || 1)) : freeSpinsPerDay;
+}
+
+export function quickQuestionSet(questions, state, filters, count, now = Date.now()) {
+  const due = reviewQueue(questions, state, 'due', now).filter(question => question.status !== 'historical').slice(0, Math.min(count, 2));
+  const rest = buildQueue(questions.filter(question => !due.includes(question)), state, filters, count - due.length);
+  return [...due, ...rest];
+}
 
 export function spinBalance(state) {
   const correct = state.attempts.filter(attempt => attempt.correct).length;
@@ -103,7 +113,9 @@ export function spinBalance(state) {
 export function claimSpin(state, source, now = Date.now(), random = Math.random) {
   const date = japanDate(now);
   if (source === 'daily') {
-    if (state.drawDay === date) return null;
+    const available = freeSpinsLeft(state, now);
+    if (!available) return null;
+    state.dailyDraws = freeSpinsPerDay - available + 1;
     state.drawDay = date;
   } else if (source === 'ticket' && spinBalance(state).tickets > 0) {
     state.spinsUsed = state.spinsUsed + 1;
@@ -120,7 +132,7 @@ export function claimSpin(state, source, now = Date.now(), random = Math.random)
   });
   const gems = reelValues.reduce((sum, value) => sum + value, 0);
   state.gems += gems;
-  state.lastSpin = { ...installItem(state, item), tier, reelValues, gems };
+  state.lastSpin = { ...installItem(state, item), source, tier, reelValues, gems };
   return state.lastSpin;
 }
 
@@ -141,7 +153,7 @@ function installItem(state, item) {
 export const dailyMissions = [
   { id: 'correct', title: '5問正解する', target: 5, gems: 6, icon: 'Target' },
   { id: 'review', title: '復習を2問解く', target: 2, gems: 6, icon: 'RotateCcw' },
-  { id: 'rush', title: 'ラッシュで3問解く', target: 3, gems: 8, icon: 'Zap' }
+  { id: 'challenge', title: '今日の5問から3問解く', target: 3, gems: 8, icon: 'CalendarDays' }
 ];
 
 export function missionStatus(state, now = Date.now()) {
@@ -151,10 +163,10 @@ export function missionStatus(state, now = Date.now()) {
   const count = {
     correct: attempts.filter(attempt => attempt.correct).length,
     review: attempts.filter(attempt => attempt.mode === 'review').length,
-    rush: attempts.filter(attempt => attempt.mode === 'rush').length
+    challenge: attempts.filter(attempt => ['challenge','rush'].includes(attempt.mode)).length
   };
   const missions = dailyMissions.map(mission => ({
-    ...mission, count: Math.min(count[mission.id], mission.target), claimed: claims.includes(mission.id)
+    ...mission, count: Math.min(count[mission.id], mission.target), claimed: claims.includes(mission.id) || (mission.id === 'challenge' && claims.includes('rush'))
   }));
   return { date, missions, chestReady: missions.every(mission => mission.claimed), chestClaimed: claims.includes('chest') };
 }
@@ -179,16 +191,30 @@ export function claimMission(state, id, now = Date.now(), random = Math.random) 
   return { ...installItem(state, item), gems: 12 };
 }
 
-export function scoreRush(outcomes) {
-  let combo = 0;
-  let score = 0;
-  for (const outcome of Object.values(outcomes)) {
-    combo = outcome.correct ? combo + 1 : 0;
-    if (combo) score += 10 + Math.min(combo - 1, 5) * 5;
-  }
-  return score;
+export function dailyQuestionSet(questions, date) {
+  const available = questions.filter(question => question.status !== 'historical');
+  const salt = date.replaceAll('-', '');
+  const rank = id => {
+    let hash = 2166136261;
+    for (const char of id + salt) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+    return (hash ^ hash >>> 16) >>> 0;
+  };
+  const ranked = available.map(question => ({ question, rank: rank(question.id) }))
+    .sort((a, b) => a.rank - b.rank || a.question.id.localeCompare(b.question.id))
+    .map(row => row.question);
+  const first = Object.keys(topics).map(topic => ranked.find(question => question.topic === topic)).filter(Boolean);
+  return [...first, ...ranked.filter(question => !first.includes(question))].slice(0, 5);
 }
 
+export function claimChallengePrize(state, date, hits, count) {
+  if (count !== 5 || hits < 3 || state.challengePrizeDay >= date) return false;
+  state.challengePrizeDay = date;
+  state.gems += 8;
+  state.bonusTickets += 1;
+  return true;
+}
+
+// Completed rush results from earlier versions retain their saved ranks.
 export function rushRank(score) {
   if (score >= 120) return 'S';
   if (score >= 70) return 'A';
