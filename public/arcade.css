@@ -284,11 +284,12 @@
 }
 
 /* Keep the next answer within thumb reach while the explanation scrolls. */
-.answer-dock-visible .tabbar { display: none; }
-.answer-dock-visible main.shell { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+.answer-dock-visible { --answer-navigation: calc(65px + env(safe-area-inset-bottom)); }
+.answer-dock-visible main.shell { padding-bottom: calc(84px + var(--answer-navigation)); }
+.answer-dock-visible .toast { bottom: calc(70px + var(--answer-navigation)); }
 .answer-dock {
-  position: fixed; inset: auto 0 0; z-index: 4;
-  padding: 9px 13px calc(9px + env(safe-area-inset-bottom));
+  position: fixed; inset: auto 0 var(--answer-navigation); z-index: 4;
+  padding: 9px 13px;
   background: #fdfaff; border-top: 1px solid #e9e0f4;
   box-shadow: 0 -6px 22px #321c4c1c;
 }
@@ -300,7 +301,7 @@
 .answer-stamp.miss { color: #9e2c51; }
 .answer-dock .dock-explain { margin-left: auto; }
 .answer-dock .dock-next { min-width: 132px; min-height: 46px; }
-.answer-dock-visible .explanation { scroll-margin-bottom: 80px; }
+.answer-dock-visible .explanation { scroll-margin-bottom: calc(70px + var(--answer-navigation)); }
 @media (max-width: 365px) {
   .answer-dock-inner { gap: 6px; }
   .answer-dock .dock-next { min-width: 110px; }
@@ -313,7 +314,8 @@
 }
 .ticket-reward span { display: flex; align-items: center; gap: 5px; }
 .ticket-reward .slot-spin { min-height: 34px; padding: 4px 8px; font-size: 12px; }
-.answer-dock-visible main.shell:has(.ticket-reward) { padding-bottom: calc(166px + env(safe-area-inset-bottom)); }
+.answer-dock-visible main.shell:has(.ticket-reward) { padding-bottom: calc(131px + var(--answer-navigation)); }
+.answer-dock-visible:has(.ticket-reward) .toast { bottom: calc(116px + var(--answer-navigation)); }
 .result-actions,.reward-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
 .slot-return { margin: 0 0 13px; }
 
