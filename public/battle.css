@@ -1,0 +1,222 @@
+.battle-scene {
+  --dragon-pink: #ff80b0;
+  --shield-gold: #ffe6a5;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(252px, 50vw, 376px);
+  margin-bottom: 12px;
+  padding: 12px 13px 8px;
+  border: 1px solid #63427c;
+  border-radius: 16px;
+  background: #1c122f;
+  color: #fff;
+}
+.battle-terrain {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(180deg,#130b24bf,transparent 40%,transparent 62%,#140d26ed),
+    url('/assets/battle-arena.webp') center 58% / cover;
+}
+.battle-top, .battle-bottom {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+}
+.dragon-status { width: min(50%, 260px); }
+.dragon-status > div:first-child { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.dragon-status strong { font-size: clamp(19px, 4.6vw, 28px); line-height: 1; font-weight: 950; text-shadow: 0 2px 4px #100520; }
+.dragon-rage, .battle-turn { background: #271337e8; color: #ffe0eb; border: 1px solid #a45a91; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; }
+.dragon-rage { background: #721a3a; color: #fff3df; border-color: #ee8a9c; }
+.dragon-meter {
+  position: relative;
+  height: 14px;
+  overflow: hidden;
+  border: 1px solid #c677ac;
+  background: #28152f;
+  border-radius: 20px;
+}
+.dragon-meter span { display: block; height: 100%; background: linear-gradient(90deg,#e14e93,#ffb478); border-radius: inherit; }
+.dragon-meter b {
+  position: absolute; inset: 0; text-align: center; color: white; font: 900 10px/12px system-ui,sans-serif;
+  text-shadow: 0 1px 2px #231024, 0 -1px 2px #231024;
+}
+.is-enraged .dragon-meter span { background: linear-gradient(90deg,#fa456b,#ffa246); }
+.battle-fighters {
+  position: relative;
+  flex: 1 0 clamp(132px, 34vw, 233px);
+  display: grid;
+  grid-template-columns: 34% 66%;
+  align-items: end;
+  margin: -13px -2px 0;
+}
+.player-fighter, .dragon-fighter { position: relative; isolation: isolate; }
+.player-fighter { justify-self: center; width: min(80%,128px); aspect-ratio: 1; margin-bottom: 3px; }
+.player-emblem {
+  width: 100%; height: 100%; position: absolute; inset: 0; overflow: hidden; border: 2px solid var(--shield-gold);
+  border-radius: 39% 39% 49% 49%; background: radial-gradient(ellipse,#8ac9ff 32%,#5546bc 85%);
+  box-shadow: 0 0 16px #7da3ff9c,inset 0 0 13px #f9edb29c;
+}
+.player-emblem img {
+  display: block;
+  width: 114%;
+  height: 112%;
+  margin: -4% 0 0 -7%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.player-circle, .dragon-aura {
+  position: absolute; z-index: -1; left: -15%; bottom: -3%; width: 130%; height: 27%;
+  border-radius: 50%; border: 1px solid #a2c7ffab;
+  background: radial-gradient(ellipse,#aa9aff97 10%,#8971ed28 55%,transparent 72%);
+  transform: rotate(-4deg);
+  box-shadow: 0 0 16px #896be998;
+}
+.player-shield {
+  position: absolute; inset: -9%; border: 2px solid #98f6ff; border-radius: 50% 50% 43% 43%;
+  background: radial-gradient(ellipse,transparent 47%,#9feeff67 79%,#bdf9ffb5);
+  box-shadow: 0 0 16px #69dfff;
+  pointer-events: none; opacity: 0;
+}
+.battle-scene:has(.player-fighter[data-guard="armed"]) .player-shield { opacity: .86; }
+.dragon-fighter { align-self: stretch; margin: -1% -4% 0 -2%; }
+.dragon-fighter img {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; object-position: center bottom;
+  filter: drop-shadow(2px 6px 5px #1b0924d9) drop-shadow(0 0 9px #e865ae46);
+  animation: dragon-breath 2.6s ease-in-out infinite alternate;
+}
+.dragon-aura { left: 8%; width: 83%; bottom: 0; height: 16%; border-color: #e08ffc77; transform: none; }
+.is-enraged .dragon-aura {
+  border-color: #fd9d5e;
+  background: radial-gradient(ellipse,#fc8f7fac 2%,#f55b832b 58%,transparent 72%);
+  box-shadow: 0 0 25px #fa6a5480;
+}
+.battle-bottom { align-items: center; margin-top: 5px; }
+.player-health { display: flex; gap: 6px; align-items: center; min-width: 0; color: #f6e4ff; font-size: 12px; font-weight: 850; }
+.player-health span { display: flex; gap: 2px; }
+.player-health i { display: inline-flex; color: #bfb1c8; opacity: .56; }
+.player-health i.full { color: #9ff3ff; opacity: 1; filter: drop-shadow(0 0 3px #6ed6fd85); }
+.button.battle-guard {
+  min-height: 36px; padding: 3px 8px; font-size: 11.5px; color: #c4f7ff; background: #172b4b;
+  border: 1px solid #5f9ac9;
+}
+.button.battle-guard:disabled { color: #eeddf5; background: #2f1e3f; border-color: #665379; }
+.battle-notice {
+  position: relative; min-height: 18px; margin-top: 4px; color: #ffe6bb;
+  font-size: 10.5px; font-weight: 800; text-align: center;
+}
+.battle-win .battle-notice { color: #ffe68e; }
+.battle-loss .battle-notice { color: #ffd4e1; }
+.battle-win .dragon-fighter img { opacity: .35; filter: grayscale(.5); animation: none; }
+.battle-loss .player-emblem { opacity: .48; filter: grayscale(.65); }
+
+.battle-effect { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 1; }
+.battle-scene[data-move="strike"] .battle-effect, .battle-scene[data-move="critical"] .battle-effect {
+  background: linear-gradient(141deg,transparent 45%,#bb92ff 47%,#fff2c8 48%,#fff7d1 49%,#ffc86c 50%,transparent 53%);
+  clip-path: polygon(17% 94%, 79% 9%, 91% 23%, 49% 90%);
+  animation: dragon-slash .55s ease-out both;
+}
+.battle-scene[data-move="critical"] .battle-effect {
+  background: linear-gradient(139deg,transparent 36%,#db89ff 39%,#fff1b4 42%,#ff9ad7 44%,transparent 47%,transparent 51%,#ffe38f 53%,#fffce4 55%,#b89bff 59%,transparent 62%);
+  animation-duration: .65s;
+}
+.battle-scene[data-move="strike"] .dragon-fighter img, .battle-scene[data-move="critical"] .dragon-fighter img {
+  animation: dragon-recoil .63s ease-out both;
+}
+.battle-scene[data-move="strike"] .player-fighter, .battle-scene[data-move="critical"] .player-fighter {
+  animation: player-lunge .5s ease-out both;
+}
+.battle-scene[data-move="counter"] .battle-effect, .battle-scene[data-move="flame"] .battle-effect, .battle-scene[data-move="guard"] .battle-effect {
+  inset: 18% 20% 2% 9%;
+  background: linear-gradient(162deg,transparent,#ff7235 42%,#ffe28f 52%,#ffb35d 59%,#e74074 75%,transparent);
+  clip-path: polygon(100% 5%,80% 44%,17% 92%,0% 79%,24% 67%,45% 54%,75% 30%);
+  animation: dragon-flame .68s ease-out both;
+}
+.battle-scene[data-move="counter"] .battle-effect { filter: hue-rotate(45deg); }
+.battle-scene[data-move="flame"] .battle-effect { filter: saturate(1.35) drop-shadow(0 0 10px #ff8f42); }
+.battle-scene[data-move="counter"] .player-fighter, .battle-scene[data-move="flame"] .player-fighter {
+  animation: player-recoil .68s ease-out both;
+}
+.battle-scene[data-move="guard"] .player-shield { animation: shield-block .7s ease-out both; }
+.battle-damage {
+  white-space: nowrap; position: absolute; z-index: 4; left: 48%; top: 40%; color: #fff4c2;
+  transform: translateX(-50%); text-align: center; text-shadow: 0 2px 3px #2a0c33,0 0 12px #532752;
+  animation: damage-number 1s both; pointer-events: none;
+}
+.battle-damage strong { display: block; font: 950 clamp(26px, 7vw, 52px)/1 system-ui,sans-serif; }
+.battle-damage small { display: block; padding: 2px 6px; border-radius: 5px; background: #210e34ed; font-size: 11px; font-weight: 850; }
+.player-fighter .battle-damage { color: #ffc4b3; top: 18%; }
+[data-move="guard"] .battle-damage { color: #bbf8ff; }
+@keyframes dragon-breath { to { translate: 0 -4px; } }
+@keyframes player-lunge { 29% { transform: translate(9px,-5px) scale(1.08); } }
+@keyframes dragon-recoil { 45% { transform: translate(10px,-4px) rotate(3deg); filter: brightness(1.35) drop-shadow(0 0 13px #ffcaca); } }
+@keyframes player-recoil { 55% { transform: translate(-7px,2px) rotate(-8deg); filter: brightness(1.3) saturate(1.6); } }
+@keyframes shield-block { 0%,100% { opacity: 0; } 38%,64% { opacity: 1; transform: scale(1.08); } }
+@keyframes dragon-slash { from { opacity: 0; translate: -16% 20%; } 42% { opacity: 1; } to { opacity: 0; translate: 12% -16%; } }
+@keyframes dragon-flame { 0% { opacity: 0; transform: scale(.72) translateX(20%); } 42% { opacity: .92; } 100% { opacity: 0; transform: scale(1.14) translateX(-6%); } }
+@keyframes damage-number { 0% { opacity: 0; translate: 0 10px; scale: .8; } 24% { opacity: 1; scale: 1.16; } 69% { opacity: 1; } 100% { opacity: 0; translate: 0 -25px; scale: 1; } }
+
+.battle-entry { margin-bottom: 14px; border-radius: 16px; overflow: hidden; background: #211538; color: #fff; box-shadow: 0 6px 20px #2d1a502b; }
+.battle-entry .battle-scene { margin: 0; border-bottom: 0; border-radius: 16px 16px 0 0; }
+.battle-entry-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 13px 13px; border-top: 1px solid #6d4b7c; }
+.battle-entry-actions p { font-size: 12px; color: #f2e5f9; }
+.battle-start { background: linear-gradient(#ffe296,#ffb54a); color: #402332; box-shadow: 0 2px 10px #de8a634a; border: 1px solid #ffe9b5; }
+.battle-start:hover { background: #ffdc82; }
+.boss-options summary { cursor: pointer; padding: 8px 3px; color: #60368b; font-size: 13px; font-weight: 830; }
+
+@media (max-width: 530px) {
+  .battle-scene { min-height: 245px; padding: 9px 9px 5px; }
+  .battle-fighters { flex-basis: 146px; margin-top: -12px; }
+  .battle-entry-actions { padding: 8px 9px 10px; }
+  .battle-entry-actions p { font-size: 10.5px; }
+  .battle-entry-actions .button { min-height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dragon-fighter img, .battle-effect, .player-fighter, .player-shield, .battle-damage { animation: none !important; }
+}
+
+.battle-intro {
+  display: none; position: absolute; z-index: 3; left: 50%; top: 42%; transform: translateX(-50%);
+  padding: 3px 15px; border: 1px solid #edb183; background: #241334eb; border-radius: 8px;
+  color: #fff6c8; font-weight: 950; font-size: clamp(18px, 5vw, 31px); white-space: nowrap; pointer-events: none;
+  box-shadow: 0 0 23px #c767bc8f;
+}
+.battle-scene[data-opening] .battle-intro { display: block; animation: battle-intro .9s ease-out both; }
+.battle-scene[data-opening] .dragon-fighter { animation: dragon-entry .7s cubic-bezier(.16,.72,.24,1) both; }
+.battle-scene[data-move="flame"] .dragon-fighter img,
+.battle-scene[data-move="counter"] .dragon-fighter img,
+.battle-scene[data-move="guard"] .dragon-fighter img { animation: dragon-charge .64s ease-out both; }
+.battle-scene.battle-win[data-move] .dragon-fighter {
+  animation: dragon-vanish .82s ease-out both;
+}
+.battle-scene.battle-win[data-move] .dragon-fighter img { opacity: 1; }
+@keyframes battle-intro {
+  0% { opacity: 0; scale: .8; }
+  23%,67% { opacity: 1; scale: 1.02; }
+  100% { opacity: 0; scale: 1.02; }
+}
+@keyframes dragon-entry { from { transform: translateX(28px) scale(.9); opacity: .25; } }
+@keyframes dragon-charge {
+  23% { transform: translateX(-12px) rotate(-3deg) scale(1.04); filter: drop-shadow(0 0 11px #ff985ccc); }
+  56% { transform: translateX(-4px) rotate(-1deg); }
+}
+@keyframes dragon-vanish {
+  0%,52% { opacity: 1; }
+  100% { opacity: .35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-scene[data-opening] .battle-intro { display: none; }
+  .battle-scene[data-opening] .dragon-fighter, .battle-scene.battle-win[data-move] .dragon-fighter { animation: none; }
+}
+.battle-result-hp { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 7px 0 0; }
+.battle-result-hp span {
+  padding: 3px 6px; border: 1px solid #dfd0ed; border-radius: 7px; background: #fff8;
+  color: #4c345c; font-size: 11px; font-weight: 800;
+}

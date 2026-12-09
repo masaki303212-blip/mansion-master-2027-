@@ -1,7 +1,8 @@
 import icons from './icons.js';
 import { supabaseUrl, supabaseKey } from './config.js';
 import { topics, items, stages, initialState, japanDate, level, applyAnswer, studyStats, reviewQueue, buildQueue, spinBalance, claimSpin, mansionStage, mansionImages, comboRewards, missionStatus, claimMission, rushRank, dailyQuestionSet, claimChallengePrize, freeSpinsLeft, freeSpinsPerDay, quickQuestionSet } from './game.js';
-import { particles, sound, openReels, animateAnswer } from './arcade.js';
+import { particles, sound, openReels, animateAnswer, animateBattle } from './arcade.js';
+import { dragonMaxHP, playerMaxHP, battleRounds, newBattle, armGuard, battleTurn, battleResult, moveLabels } from './battle.js';
 
 const storageKey = 'mansion-master-2027-v1';
 const main = document.querySelector('#main');
@@ -11,7 +12,7 @@ const modes = {
   quiz: ['一問一答', 'BookOpen', 'purple', '過去問を中心に、1問ずつ学習'],
   review: ['復習', 'RotateCcw', 'mint', '苦手な問題を、最適なタイミングで'],
   challenge: ['今日の5問', 'CalendarDays', 'blue', '毎日変わる制限時間なしの5問'],
-  boss: ['ボス戦', 'Swords', 'pink', '5問に挑戦。4問正解でボス撃破！'],
+  boss: ['ドラゴン戦', 'Swords', 'pink', 'クイズで攻撃。炎の反撃をガード'],
   mock: ['模擬試験', 'ClipboardList', 'blue', 'タイマー付きで実力チェック'],
   gacha: ['ごほうびスロット', 'Gift', 'gold', '3つのリールでアイテムとジェムを獲得'],
   stats: ['学習データ', 'ChartNoAxesColumnIncreasing', 'purple', '分野別の正答率と学習履歴']
@@ -21,7 +22,7 @@ const tabs = {
   home: ['ホーム', 'House'], quiz: ['学習', 'BookOpen'], review: ['復習', 'RotateCcw'],
   mansion: ['マイマンション', 'Building2'], stats: ['成績', 'ChartNoAxesColumnIncreasing']
 };
-const activeModes = { quiz: '一問一答', review: '復習', boss: 'ボス戦', mock: '模擬試験', challenge: '今日の5問', rush: '60秒ラッシュ' };
+const activeModes = { quiz: '一問一答', review: '復習', boss: 'ドラゴン戦', mock: '模擬試験', challenge: '今日の5問', rush: '60秒ラッシュ' };
 const defaultFilters = { exam: 'all', topic: 'all', source: 'all', archive: false };
 const examNames = ['マンション管理士', '管理業務主任者'];
 const quickLength = 5;
@@ -32,12 +33,26 @@ let bankReady = false;
 let onlineBank = false;
 let timer;
 let toastTimer;
+let battleIntro = false;
 
 function loadState() {
   try {
     const saved = { ...initialState(), ...JSON.parse(localStorage.getItem(storageKey)) };
     if (saved.active?.mode === 'rush' && !saved.active.done) {
       saved.active = { ...saved.active, mode: 'quiz', deadline: null };
+    }
+    const active = saved.active;
+    if (active?.mode === 'boss' && !active.done && !active.battle) {
+      active.battle = newBattle();
+      for (const [index, id] of active.ids.entries()) {
+        const outcome = active.outcomes[id];
+        if (!outcome) break;
+        battleTurn(active.battle, outcome.correct);
+        if (battleResult(active.battle, index + 1, active.ids.length)) {
+          active.index = index;
+          break;
+        }
+      }
     }
     return saved;
   } catch {
@@ -229,14 +244,22 @@ function setup(mode) {
   const [title, symbol, color, description] = modes[mode];
   const mock = mode === 'mock';
   const boss = mode === 'boss';
-  const config = (state.active?.mode === mode && !state.active.done)
+  const inProgress = state.active?.mode === mode && !state.active.done;
+  const config = inProgress && !boss
     ? `<div class="resume panel">${icon('Clock', 20)} <span>進行中のセッションがあります。</span>${action('resume', '続きから', 'button secondary')}</div>` : '';
-  return screen(title, description, symbol, color, `${config}
-    ${boss ? battleScene() : ''}
+  const entry = boss ? `<div class="battle-entry">
+    ${battleScene(inProgress ? state.active.battle : newBattle(), { preview: true })}
+    <div class="battle-entry-actions">
+      <p>最大5問・制限時間なし。3連続正解で会心の一撃。ガードは1戦に1回。</p>
+      ${action(inProgress ? 'resume' : 'boss-start', inProgress ? '戦いに戻る' : 'ボスに挑む', 'button battle-start')}
+    </div>
+  </div>` : '';
+  return screen(title, description, symbol, color, `${config}${entry}
+    ${boss ? '<details class="boss-options"><summary>出題条件を選ぶ</summary>' : ''}
     <form class="panel form-panel" data-mode="${mode}" id="setup">
-      <h2>${boss ? '管理の守護者に挑戦' : '出題設定'}</h2>
+      <h2>出題設定</h2>
       <p class="muted">${mock ? '20問・48分の短縮模試です。解説は提出後に表示します。' :
-        boss ? '正解するとボスのHPが減少します。4回ダメージを与えて、討伐報酬のジェムを獲得しましょう。' :
+        boss ? '選んだ条件から5問出題します。' :
         '1セット最大10問。解答するたびに解説と復習の予定を確認できます。'}</p>
       <div class="filter-grid">
         ${options('試験', 'exam', [['all', '両方の試験'], ...examNames.map(name => [name, name])])}
@@ -245,8 +268,8 @@ function setup(mode) {
       </div>
       <label class="check-field"><input name="archive" type="checkbox" ${filters.archive ? 'checked' : ''}>旧年度の法令問題も含める</label>
       <div class="form-footer"><span class="muted" id="pool-count" aria-live="polite"></span>
-      <button type="submit" class="button primary">${mock ? '模擬試験を開始' : boss ? 'ボスに挑む' : '問題を解く'} ${icon('ArrowRight', 18)}</button></div>
-    </form>`);
+      <button type="submit" class="button primary">${mock ? '模擬試験を開始' : boss ? 'この条件で挑む' : '問題を解く'} ${icon('ArrowRight', 18)}</button></div>
+    </form>${boss ? '</details>' : ''}`);
 }
 
 function review() {
@@ -427,15 +450,46 @@ function explanation(q, selected, outcome = {}) {
   </article>`;
 }
 
-function battleScene(hp = 4) {
-  return `<div class="battle-scene">
-    <img src="/assets/guardian.webp" alt="">
-    <div class="battle-hud">
-      <span>${icon('Swords',17)} ボス戦</span>
-      <strong>管理の守護者</strong>
-      <div class="battle-hp"><b>HP</b>${progress(hp * 25, 'ボスのHP')}<span>${hp} / 4</span></div>
+function battleScene(battle, { round = 1, rounds = battleRounds, resolved = false, result = null, preview = false } = {}) {
+  const rage = battle.dragonHP > 0 && battle.dragonHP <= dragonMaxHP / 2;
+  const move = resolved ? battle.last : null;
+  const attackMessage = move ? `${moveLabels[move.kind]}${move.damage ? ` · ${move.damage}ダメージ` : ''}` : '';
+  const guard = {
+    ready: 'ガードを張る',
+    armed: 'ガード中',
+    spent: 'ガード使用済み'
+  }[battle.guard];
+  const footer = result ? (result === 'win' ? '紫電竜を討伐！' : '討伐ならず') : attackMessage ||
+    (rage ? '火炎の構え · 不正解でHP−2' : '正解で斬撃・不正解で反撃');
+  const stage = mansionStage(state);
+  return `<section class="battle-scene ${rage ? 'is-enraged' : ''} ${result ? 'battle-' + result : ''}" aria-label="紫電竜との戦闘">
+    <div class="battle-terrain"></div>
+    <div class="battle-top">
+      <div class="dragon-status">
+        <div><strong>紫電竜</strong>${rage ? '<span class="dragon-rage">怒り</span>' : ''}</div>
+        <div class="dragon-meter" role="meter" aria-label="ドラゴンのHP" aria-valuemin="0" aria-valuemax="${dragonMaxHP}" aria-valuenow="${battle.dragonHP}">
+          <span style="width:${battle.dragonHP / dragonMaxHP * 100}%"></span>
+          <b>${battle.dragonHP} / ${dragonMaxHP}</b>
+        </div>
+      </div>
+      ${preview ? '' : `<span class="battle-turn">第${round} / ${rounds}問</span>`}
     </div>
-  </div>`;
+    <div class="battle-fighters" aria-hidden="true">
+      <div class="player-fighter" data-guard="${battle.guard}"><div class="player-emblem"><img src="${mansionImages[stage]}" alt=""></div>
+        <div class="player-circle"></div><div class="player-shield"></div>
+      </div>
+      <div class="dragon-fighter"><div class="dragon-aura"></div><img src="/assets/battle-dragon.webp" alt=""></div>
+      <span class="battle-effect"></span>
+    </div>
+    <div class="battle-bottom">
+      <div class="player-health" aria-label="あなたのHP ${battle.playerHP} / ${playerMaxHP}"><strong>あなた</strong>
+        <span aria-hidden="true">${Array.from({ length: playerMaxHP }, (_, i) => `<i class="${i < battle.playerHP ? 'full' : ''}">${icon('ShieldCheck',16)}</i>`).join('')}</span>
+      </div>
+      ${preview ? '' : action('battle-guard', icon('ShieldCheck',17) + ' ' + guard, 'button battle-guard', Boolean(resolved || result || battle.guard !== 'ready'))}
+    </div>
+    <p class="battle-notice" ${preview ? '' : 'role="status"'}>${footer}</p>
+    ${preview ? '' : '<div class="battle-intro" aria-hidden="true">紫電竜 出現</div>'}
+  </section>`;
 }
 
 function play() {
@@ -447,19 +501,19 @@ function play() {
   const boss = active.mode === 'boss';
   const selected = active.answers[q.id];
   const revealed = !mock && selected !== undefined;
-  const hitCount = Object.values(active.outcomes).filter(item => item.correct).length;
   const doneCount = Object.keys(active.answers).length;
+  const combatResult = boss ? battleResult(active.battle, doneCount, active.ids.length) : null;
   const { charge, goal, tickets } = spinBalance(state);
   return `<section class="screen quiz-screen">
     <button class="back-link" data-action="pause">${icon('ArrowLeft',16)} 中断する</button>
     <div class="quiz-meta"><span class="hero-tag">${icon(modes[active.mode][1],16)} ${activeModes[active.mode]}</span>
       ${mock ? `<span class="clock">${icon('Clock',19)} <strong id="timer">${formatTime(active.deadline - Date.now())}</strong></span>` :
         `<span class="combo ${state.combo >= 3 ? 'combo-fever' : ''}">${icon('Flame',19)} ${state.combo} コンボ${state.combo >= 3 ? ' · FEVER' : ''}</span>`}</div>
-    ${boss ? battleScene(Math.max(0, 4 - hitCount)) : ''}
-    ${mock ? '' : comboMeter()}
-    ${mock ? '' : `<a href="#gacha" class="quiz-slot-link">${icon('Gift',15)} スロット券 <b>${tickets}枚</b><span>チャージ ${charge}/${goal}</span></a>`}
-    <div class="quiz-progress"><span>問題 ${active.index + 1} / ${active.ids.length}</span><span>${doneCount}問解答済み</span></div>
-    ${progress(toPercent(doneCount, active.ids.length), '解答の進捗')}
+    ${boss ? battleScene(active.battle, { round: active.index + 1, rounds: active.ids.length, resolved: revealed, result: combatResult }) : ''}
+    ${mock || boss ? '' : comboMeter()}
+    ${mock || boss ? '' : `<a href="#gacha" class="quiz-slot-link">${icon('Gift',15)} スロット券 <b>${tickets}枚</b><span>チャージ ${charge}/${goal}</span></a>`}
+    ${boss ? '' : `<div class="quiz-progress"><span>問題 ${active.index + 1} / ${active.ids.length}</span><span>${doneCount}問解答済み</span></div>
+    ${progress(toPercent(doneCount, active.ids.length), '解答の進捗')}`}
     <article class="panel question-panel">
       <div class="question-tags">${sourceBadge(q)}<span class="badge gray">${topics[q.topic]}</span>
       ${q.status === 'historical' ? '<span class="badge peach">旧年度基準</span>' : ''}
@@ -468,7 +522,7 @@ function play() {
       <div class="answer-list">${q.options.map((word, index) => {
         const className = revealed && index === q.answer ? ' is-correct' : selected === index ? (revealed ? ' is-wrong' : ' is-selected') : '';
         const marker = revealed && index === q.answer ? icon('Check', 19) : revealed && selected === index ? icon('X',18) : '';
-        return `<button class="answer${className}" data-action="answer" data-choice="${index}" ${revealed ? 'disabled' : ''} aria-pressed="${selected === index}">
+        return `<button class="answer${className}" data-action="answer" data-choice="${index}" ${revealed || combatResult ? 'disabled' : ''} aria-pressed="${selected === index}">
           <span>${['A','B','C','D'][index]}</span><strong>${escapeHtml(word)}</strong>${marker}
         </button>`;
       }).join('')}</div>
@@ -481,12 +535,12 @@ function play() {
       </div>` : ''}
       ${mock ? `<div class="question-index" aria-label="問題一覧">${active.ids.map((id,index) => `<button data-action="jump" data-index="${index}" aria-label="問題 ${index+1}" aria-current="${index===active.index}" class="${active.answers[id] !== undefined ? 'answered' : ''}">${index+1}</button>`).join('')}</div>` : ''}
     </article>
-    ${revealed ? answerDock(active, active.outcomes[q.id]) : ''}
+    ${revealed ? answerDock(active, active.outcomes[q.id], combatResult) : ''}
   </section>`;
 }
 
-function answerDock(active, outcome) {
-  const final = active.index === active.ids.length - 1;
+function answerDock(active, outcome, combatResult) {
+  const final = Boolean(combatResult) || active.index === active.ids.length - 1;
   const spinReady = outcome.spinTicket && spinBalance(state).tickets > 0;
   return `<div class="answer-dock">
     ${spinReady ? `<div class="ticket-reward">
@@ -498,7 +552,7 @@ function answerDock(active, outcome) {
         ${icon(outcome.correct ? 'Check' : 'X',20)}<span><strong>${outcome.correct ? '正解！' : '不正解'}</strong><small>+${outcome.xp} XP</small></span>
       </div>
       ${action('explain','解説','button secondary dock-explain')}
-      ${action(final ? 'finish' : 'next', (final ? '結果を見る' : '次の問題') + icon('ArrowRight',18), 'button primary dock-next')}
+      ${action(final ? 'finish' : 'next', (final ? '結果を見る' : active.mode === 'boss' ? '次のターン' : '次の問題') + icon('ArrowRight',18), 'button primary dock-next')}
     </div>
   </div>`;
 }
@@ -523,32 +577,40 @@ function results() {
   const hits = outcomes.filter(a => a.correct).length;
   const xp = outcomes.reduce((sum, row) => sum + row.xp, 0);
   const boss = active.mode === 'boss';
+  const bossWin = boss && (active.battle ? active.battle.dragonHP === 0 : hits >= 4);
+  const answered = Object.keys(active.answers).length;
+  const resultCount = boss && active.battle ? answered : active.ids.length;
   const speed = active.mode === 'rush';
   const score = Number(active.rushScore || 0);
   const perfect = Boolean(active.perfect);
-  const heading = boss ? (hits >= 4 ? 'ボス撃破！' : 'もう一度挑戦！') :
+  const heading = boss ? (bossWin ? '紫電竜を討伐！' : '討伐ならず') :
     speed ? (active.record ? '自己ベスト更新！' : 'ラッシュ終了！') : perfect ? 'パーフェクト！' :
       active.mode === 'challenge' && hits >= 3 ? '今日の5問クリア！' : 'おつかれさまでした！';
-  const celebrate = perfect || active.challengePrize || active.record || (speed && rushRank(score) === 'S');
+  const celebrate = bossWin || perfect || active.challengePrize || active.record || (speed && rushRank(score) === 'S');
   const hasMisses = active.ids.some(id => Object.hasOwn(active.answers, id) && active.outcomes[id]?.correct === false);
   return screen('学習結果', activeModes[active.mode] + (active.timedOut ? ' · 制限時間終了' : ''), 'Trophy', 'gold', `
-    <div class="panel result-hero ${boss && hits >= 4 ? 'battle-win' : ''} ${celebrate ? 'perfect-result' : ''}">
+    <div class="panel result-hero ${bossWin ? 'battle-win' : ''} ${celebrate ? 'perfect-result' : ''}">
       ${celebrate ? particles(28) : ''}${chip('Trophy','gold',32)}<h2>${heading}</h2>
       ${speed ? `<div class="rush-rank" aria-label="ランク ${rushRank(score)}"><b>${rushRank(score)}</b><span>${score} <small>点</small></span></div>` : ''}
-      <strong>${hits} <small>/ ${active.ids.length} 問正解</small></strong>
-      <p>${toPercent(hits,active.ids.length)}% · +${xp} XP${boss && hits >= 4 ? ' · 討伐報酬 +15ジェム' : ''}</p>
+      ${boss && active.battle ? `<div class="battle-result-hp">
+        <span>${icon('ShieldCheck',15)} あなた HP ${active.battle.playerHP} / ${playerMaxHP}</span>
+        <span>${icon('Flame',15)} 紫電竜 HP ${active.battle.dragonHP} / ${dragonMaxHP}</span>
+      </div>` : ''}
+      <strong>${hits} <small>/ ${resultCount} 問正解</small></strong>
+      <p>${toPercent(hits,resultCount)}% · +${xp} XP${bossWin ? ' · 討伐報酬 +15ジェム' : ''}</p>
+      ${active.noDamageBonus ? '<p class="perfect-tag">無傷ボーナス ＋8ジェム</p>' : ''}
       ${perfect ? '<p class="perfect-tag">満点ボーナス ＋12ジェム</p>' : ''}
       ${active.challengePrize ? '<p class="perfect-tag">今日のクリア報酬 ＋8ジェム・スロット券1枚</p>' : ''}
       ${speed && active.rankBonus ? `<p class="perfect-tag">ランク報酬 ＋${active.rankBonus}ジェム${rushRank(score) === 'S' ? '・スロット券1枚' : ''}</p>` : ''}
       <div class="result-actions">
         ${routeLink('home','ホームへ','button secondary')}
-        ${active.quick ? action('quick','もう5問 ' + icon('ArrowRight',18)) :
+        ${boss ? action('boss-rematch','再戦 ' + icon('Swords',18)) : active.quick ? action('quick','もう5問 ' + icon('ArrowRight',18)) :
           speed ? routeLink('challenge','今日の5問へ','button primary','ArrowRight') : routeLink(active.mode,'もう一度挑戦','button primary','ArrowRight')}
         ${hasMisses ? action('retry-missed','間違えた問題だけ復習','button secondary') : ''}
       </div>
     </div>
     <div class="panel results-panel"><h2>問題と解説</h2>
-      ${active.ids.filter(id => !speed || Object.hasOwn(active.answers,id)).map((id,index) => {
+      ${active.ids.filter(id => !(speed || (boss && active.battle)) || Object.hasOwn(active.answers,id)).map((id,index) => {
         const q = getQuestion(id);
         if (!q) return '';
         const selected = active.answers[id] ?? null;
@@ -573,11 +635,16 @@ function settings() {
   dialog.showModal();
 }
 
-function start(ids, mode, { quick = false } = {}) {
+function start(ids, mode, { quick = false, battleFilters = defaultFilters } = {}) {
   if (!ids.length) return;
   if (state.active && !state.active.done && !window.confirm('進行中のセッションを終了して、新しいセットをはじめますか？')) return;
   state.active = { ids: ids.map(q => q.id), mode, quick, date: japanDate(), index: 0, answers: {}, outcomes: {}, done: false,
     deadline: mode === 'mock' ? Date.now() + ids.length * 144_000 : null };
+  if (mode === 'boss') {
+    state.active.battle = newBattle();
+    state.active.battleFilters = { ...battleFilters };
+    battleIntro = true;
+  }
   save();
   go('play');
 }
@@ -592,9 +659,10 @@ function finish(timedOut = false) {
     }
   }
   const hits = Object.values(active.outcomes).filter(row => row.correct).length;
-  const bossWin = active.mode === 'boss' && hits >= 4;
+  const bossWin = active.mode === 'boss' && active.battle.dragonHP === 0;
   if (bossWin) {
-    state.gems += 15;
+    active.noDamageBonus = active.battle.playerHP === playerMaxHP;
+    state.gems += 15 + (active.noDamageBonus ? 8 : 0);
     state.bosses += 1;
   }
   active.perfect = hits === active.ids.length && hits >= 3;
@@ -630,7 +698,7 @@ function readFilters(form) {
   const data = new FormData(form);
   filters = { exam: data.get('exam'), topic: data.get('topic'), source: data.get('source'), archive: data.has('archive') };
   const count = buildQueue(questions, state, filters, Infinity).length;
-  const min = form.dataset.mode === 'mock' ? 20 : form.dataset.mode === 'boss' ? 5 : 1;
+  const min = form.dataset.mode === 'mock' ? 20 : form.dataset.mode === 'boss' ? battleRounds : 1;
   const info = form.querySelector('#pool-count');
   info.textContent = count >= min ? `対象 ${count} 問` : `対象 ${count} 問 · ${min}問以上必要です`;
   form.querySelector('[type=submit]').disabled = count < min;
@@ -642,6 +710,14 @@ function render() {
   if (!bankReady && ['play','results','quiz','review','mock','boss','challenge'].includes(page)) return;
   const screens = { home, review, gacha, mansion, stats, play, results, challenge: dailyChallenge, missions };
   main.innerHTML = screens[page] ? screens[page]() : setup(page);
+  if (battleIntro && page === 'play') {
+    battleIntro = false;
+    const scene = main.querySelector('.battle-scene');
+    if (scene) {
+      scene.dataset.opening = 'true';
+      setTimeout(() => { delete scene.dataset.opening; }, 900);
+    }
+  }
   document.body.classList.toggle('answer-dock-visible', Boolean(main.querySelector('.answer-dock')));
   const form = document.querySelector('#setup');
   if (form) readFilters(form);
@@ -659,9 +735,9 @@ main.addEventListener('submit', event => {
   if (event.target.id !== 'setup') return;
   event.preventDefault();
   const mode = event.target.dataset.mode;
-  const count = mode === 'mock' ? 20 : mode === 'boss' ? 5 : 10;
+  const count = mode === 'mock' ? 20 : mode === 'boss' ? battleRounds : 10;
   const results = buildQueue(questions, state, filters, count);
-  if (mode === 'quiz' || results.length === count) start(results, mode);
+  if (mode === 'quiz' || results.length === count) start(results, mode, { battleFilters: filters });
 });
 
 document.addEventListener('click', event => {
@@ -694,6 +770,16 @@ document.addEventListener('click', event => {
     else start(dailyQuestionSet(questions, japanDate()), 'challenge');
   }
   else if (what === 'resume' && active) go('play');
+  else if (what === 'boss-start' || what === 'boss-rematch') {
+    const battleFilters = what === 'boss-rematch' ? active?.battleFilters || defaultFilters : defaultFilters;
+    const ids = buildQueue(questions, state, battleFilters, battleRounds);
+    if (ids.length === battleRounds) start(ids, 'boss', { battleFilters });
+  } else if (what === 'battle-guard' && active?.battle && !active.done) {
+    if (!armGuard(active.battle)) return;
+    save();
+    render();
+    sound('shield', state.sound);
+  }
   else if (what === 'retry-missed' && active?.done) {
     const missed = active.ids.filter(id => Object.hasOwn(active.answers, id) && active.outcomes[id]?.correct === false);
     start(missed.map(getQuestion).filter(Boolean), 'review');
@@ -721,16 +807,19 @@ document.addEventListener('click', event => {
       const outcome = applyAnswer(state, q, chosen, active.mode);
       outcome.spinTicket = spinBalance(state).tickets > previousTickets;
       active.outcomes[q.id] = outcome;
+      if (active.battle) battleTurn(active.battle, outcome.correct);
     }
     save();
     render();
     if (active.mode !== 'mock') {
       const outcome = active.outcomes[q.id];
-      const damagingHit = active.mode === 'boss' && outcome.correct && Object.values(active.outcomes).filter(result => result.correct).length <= 4;
-      animateAnswer({ ...outcome, combo: state.combo, boss: damagingHit, leveled: level(state) > previousLevel }, state.sound);
-      if (damagingHit) main.querySelector('.battle-scene')?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
-      else if (!outcome.correct) {
-        main.querySelector('.explanation')?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
+      if (active.battle) {
+        const scene = main.querySelector('.battle-scene');
+        scene?.scrollIntoView({ behavior: 'instant', block: 'center' });
+        animateBattle(scene, active.battle.last, state.sound);
+      } else {
+        animateAnswer({ ...outcome, combo: state.combo, leveled: level(state) > previousLevel }, state.sound);
+        if (!outcome.correct) main.querySelector('.explanation')?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
       }
     }
     else main.querySelector(`[data-choice="${chosen}"]`)?.focus({ preventScroll: true });

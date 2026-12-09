@@ -1,9 +1,14 @@
+import { dragonMaxHP, moveLabels } from './battle.js';
+
 const pitches = {
   toggle: [660, 990],
   correct: [520, 660, 780],
   combo: [523, 659, 784, 1047, 1318],
   miss: [294, 220],
-  attack: [166, 220, 330, 660],
+  attack: [156, 235, 470, 720],
+  critical: [156, 330, 494, 740, 990],
+  dragon: [164, 130, 82, 62],
+  shield: [294, 440, 587],
   start: [280, 420, 560],
   stop: [520],
   reveal: [523, 659, 784, 1047, 1318],
@@ -52,21 +57,49 @@ export function particles(count = 18) {
   }).join('')}</span>`;
 }
 
-export function animateAnswer({ correct, combo, xp, boss, leveled, bonusGems }, displaySound) {
-  const anchor = document.querySelector(boss ? '.battle-scene' : '.answer.is-correct');
+export function animateAnswer({ correct, combo, xp, leveled, bonusGems }, displaySound) {
+  const anchor = document.querySelector('.answer.is-correct');
   const fever = correct && combo >= 3;
-  sound(correct ? (boss ? 'attack' : fever || leveled ? 'combo' : 'correct') : 'miss', displaySound);
+  sound(correct ? (fever || leveled ? 'combo' : 'correct') : 'miss', displaySound);
   if (!correct || !anchor) return;
-  anchor.classList.add(boss ? 'battle-hit' : 'reward-hit');
+  anchor.classList.add('reward-hit');
   const banner = document.createElement('span');
   banner.className = `impact-text ${fever || leveled ? 'impact-big' : ''}`;
   banner.setAttribute('aria-hidden','true');
-  banner.innerHTML = `<b>${boss ? '−1 HP' : leveled ? 'LEVEL UP' : fever ? combo + ' COMBO' : '正解！'}</b><small>+${xp} XP${bonusGems ? ' · +' + bonusGems + 'ジェム' : ''}</small>${particles(fever || leveled ? 24 : 12)}`;
+  banner.innerHTML = `<b>${leveled ? 'LEVEL UP' : fever ? combo + ' COMBO' : '正解！'}</b><small>+${xp} XP${bonusGems ? ' · +' + bonusGems + 'ジェム' : ''}</small>${particles(fever || leveled ? 24 : 12)}`;
   anchor.append(banner);
   setTimeout(() => {
     banner.remove();
-    anchor.classList.remove('battle-hit', 'reward-hit');
+    anchor.classList.remove('reward-hit');
   }, 1350);
+}
+
+export function animateBattle(scene, move, displaySound) {
+  if (!scene || !move) return;
+  const { kind, damage, dragonBefore } = move;
+  const heroAttack = kind === 'strike' || kind === 'critical';
+  sound(heroAttack ? (kind === 'critical' ? 'critical' : 'attack') :
+    kind === 'guard' ? 'shield' : 'dragon', displaySound);
+  if (motionQuery.matches) return;
+
+  scene.dataset.move = kind;
+  const target = scene.querySelector(heroAttack ? '.dragon-fighter' : '.player-fighter');
+  const number = document.createElement('span');
+  number.className = 'battle-damage';
+  number.setAttribute('aria-hidden', 'true');
+  number.innerHTML = `<strong>${damage ? '−' + damage : 'BLOCK'}</strong><small>${moveLabels[kind]}</small>`;
+  target.append(number);
+  if (heroAttack) {
+    const bar = scene.querySelector('.dragon-meter > span');
+    bar.animate?.([
+      { width: `${dragonBefore / dragonMaxHP * 100}%` },
+      { width: bar.style.width }
+    ], { duration: 550, easing: 'cubic-bezier(.21, .6, .25, 1)' });
+  }
+  setTimeout(() => {
+    number.remove();
+    delete scene.dataset.move;
+  }, 1050);
 }
 
 export function openReels(dialog, values, reveal, displaySound) {

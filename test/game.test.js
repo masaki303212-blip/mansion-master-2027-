@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { questions } from '../scripts/questions.mjs';
 import { applyAnswer, buildQueue, initialState, japanDate, level, reviewQueue, studyStats, spinBalance, claimSpin, mansionStage, missionStatus, claimMission, dailyQuestionSet, claimChallengePrize, freeSpinsLeft, quickQuestionSet } from '../public/game.js';
 
+import { newBattle, armGuard, battleTurn, battleResult } from '../public/battle.js';
+
 const day = 86_400_000;
 const now = Date.parse('2026-12-09T14:59:00Z');
 const question = questions[0];
@@ -140,4 +142,45 @@ test('free spins carry over the existing daily use without banning remaining spi
   assert.equal(freeSpinsLeft(state, now), 2);
   assert.ok(claimSpin(state, 'daily', now, () => .5));
   assert.equal(freeSpinsLeft(state, now), 1);
+});
+
+test('three consecutive attacks deal a critical blow and end the battle immediately', () => {
+  const battle = newBattle();
+  assert.equal(battleTurn(battle, true).damage, 2);
+  assert.equal(battleTurn(battle, true).damage, 2);
+  assert.deepEqual(battleTurn(battle, true), { kind:'critical', damage:4, dragonBefore:4, playerBefore:3 });
+  assert.equal(battleResult(battle, 3), 'win');
+  assert.equal(battle.playerHP, 3);
+  assert.equal(battleTurn(battle, false), null);
+});
+
+test('guard stays armed through a correct answer and can stop one enraged counter', () => {
+  const battle = newBattle();
+  battleTurn(battle, true);
+  assert.equal(armGuard(battle), true);
+  battleTurn(battle, true);
+  assert.equal(battle.guard, 'armed');
+  assert.equal(battleTurn(battle, false).kind, 'guard');
+  assert.equal(battle.playerHP, 3);
+  assert.equal(battle.chain, 0);
+  assert.equal(armGuard(battle), false);
+  assert.equal(battleTurn(battle, false).damage, 2);
+  assert.equal(battle.playerHP, 1);
+  assert.equal(battleTurn(battle, false).damage, 1);
+  assert.equal(battleResult(battle, 5), 'loss');
+});
+
+test('a surviving player can still lose on the round limit if the dragon has HP left', () => {
+  const battle = newBattle();
+  armGuard(battle);
+  for (const correct of [true, false, true, false, false]) battleTurn(battle, correct);
+  assert.equal(battle.dragonHP, 4);
+  assert.equal(battle.playerHP, 0);
+  assert.equal(battleResult(battle, 5), 'loss');
+  const survivor = newBattle();
+  armGuard(survivor);
+  for (const correct of [false, true, false, false, true]) battleTurn(survivor, correct);
+  assert.equal(survivor.playerHP, 1);
+  assert.equal(battleResult(survivor, 4), null);
+  assert.equal(battleResult(survivor, 5), 'loss');
 });
