@@ -457,16 +457,30 @@ function play() {
       }).join('')}</div>
       ${revealed && !speed ? explanation(q, selected, active.outcomes[q.id]) : ''}
       ${revealed && speed ? `<div class="rush-feedback ${selected === q.answer ? 'hit' : 'miss'}" role="status">${selected === q.answer ? '正解！' : '不正解'}${active.outcomes[q.id].bonusGems ? ` · コンボ報酬 +${active.outcomes[q.id].bonusGems}ジェム` : ''}</div>` : ''}
-      <div class="quiz-actions">
+      ${mock || speed ? `<div class="quiz-actions">
       ${mock ? action('prev', icon('ArrowLeft',16) + ' 前の問題', 'button secondary', active.index === 0) : ''}
       ${active.index < active.ids.length - 1 ? action('next','次の問題 ' + icon('ArrowRight',18),'button primary',!mock && !revealed) :
         action('finish', mock ? '採点する' : speed && !revealed ? 'ラッシュを終了' : '結果を見る ' + icon('ArrowRight',18), 'button primary', !mock && !speed && !revealed)}
       ${mock && active.index < active.ids.length - 1 ? action('finish','途中提出','button plain') : ''}
       ${speed && !revealed && active.index < active.ids.length - 1 ? action('finish','ラッシュを終了','button plain') : ''}
-      </div>
+      </div>` : ''}
       ${mock ? `<div class="question-index" aria-label="問題一覧">${active.ids.map((id,index) => `<button data-action="jump" data-index="${index}" aria-label="問題 ${index+1}" aria-current="${index===active.index}" class="${active.answers[id] !== undefined ? 'answered' : ''}">${index+1}</button>`).join('')}</div>` : ''}
     </article>
+    ${revealed && !speed ? answerDock(active, active.outcomes[q.id]) : ''}
   </section>`;
+}
+
+function answerDock(active, outcome) {
+  const final = active.index === active.ids.length - 1;
+  return `<div class="answer-dock">
+    <div class="answer-dock-inner">
+      <div class="answer-stamp ${outcome.correct ? 'hit' : 'miss'}" role="status">
+        ${icon(outcome.correct ? 'Check' : 'X',20)}<span><strong>${outcome.correct ? '正解！' : '不正解'}</strong><small>+${outcome.xp} XP</small></span>
+      </div>
+      ${action('explain','解説','button secondary dock-explain')}
+      ${action(final ? 'finish' : 'next', (final ? '結果を見る' : '次の問題') + icon('ArrowRight',18), 'button primary dock-next')}
+    </div>
+  </div>`;
 }
 
 function comboMeter() {
@@ -610,6 +624,7 @@ function render() {
   if (!bankReady && ['play','results','quiz','review','mock','boss','rush'].includes(page)) return;
   const screens = { home, review, gacha, mansion, stats, play, results, rush, missions };
   main.innerHTML = screens[page] ? screens[page]() : setup(page);
+  document.body.classList.toggle('answer-dock-visible', Boolean(main.querySelector('.answer-dock')));
   const form = document.querySelector('#setup');
   if (form) readFilters(form);
   clearInterval(timer);
@@ -654,6 +669,14 @@ document.addEventListener('click', event => {
     start(buildQueue(questions, state, defaultFilters, 10), 'quiz');
   } else if (what === 'start-rush') start(buildQueue(questions, state, defaultFilters, 15), 'rush');
   else if (what === 'resume' && active) go('play');
+  else if (what === 'explain') {
+    const explanation = main.querySelector('.explanation');
+    if (explanation) {
+      explanation.tabIndex = -1;
+      explanation.focus({ preventScroll: true });
+      explanation.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }
   else if (what === 'due' || what === 'weak') start(reviewQueue(questions, state, what).slice(0,20), 'review');
   else if (what === 'pause' && active) go(active.mode);
   else if (what === 'answer' && active && !active.done) {
@@ -688,8 +711,10 @@ document.addEventListener('click', event => {
       if (outcome.bonusGems) bonuses.push('コンボ報酬 +' + outcome.bonusGems + 'ジェム');
       if (spinBalance(state).tickets > previousTickets) bonuses.push('スロット券 +1');
       if (bonuses.length) notify(bonuses.join(' · '));
-      const focus = damagingHit ? '.battle-scene' : active.mode === 'rush' ? '.rush-feedback' : '.explanation';
-      main.querySelector(focus)?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
+      if (damagingHit) main.querySelector('.battle-scene')?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
+      else if (!outcome.correct && active.mode !== 'rush') {
+        main.querySelector('.explanation')?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
+      }
     }
     else main.querySelector(`[data-choice="${chosen}"]`)?.focus({ preventScroll: true });
   } else if (what.startsWith('mission-')) {

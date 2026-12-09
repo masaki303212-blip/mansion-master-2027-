@@ -309,3 +309,27 @@
 @media (max-width: 530px) {
   .mansion-art { height: 246px; }
 }
+
+/* Keep the next answer within thumb reach while the explanation scrolls. */
+.answer-dock-visible .tabbar { display: none; }
+.answer-dock-visible main.shell { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+.answer-dock {
+  position: fixed; inset: auto 0 0; z-index: 4;
+  padding: 9px 13px calc(9px + env(safe-area-inset-bottom));
+  background: #fdfaff; border-top: 1px solid #e9e0f4;
+  box-shadow: 0 -6px 22px #321c4c1c;
+}
+.answer-dock-inner { display: flex; gap: 8px; align-items: center; max-width: 700px; margin: auto; }
+.answer-stamp { display: flex; align-items: center; gap: 5px; font-size: 13px; min-width: 79px; }
+.answer-stamp > span { display: grid; line-height: 1.2; gap: 2px; }
+.answer-stamp small { font: 750 10px system-ui,sans-serif; }
+.answer-stamp.hit { color: #087353; }
+.answer-stamp.miss { color: #9e2c51; }
+.answer-dock .dock-explain { margin-left: auto; }
+.answer-dock .dock-next { min-width: 132px; min-height: 46px; }
+.answer-dock-visible .explanation { scroll-margin-bottom: 80px; }
+@media (max-width: 365px) {
+  .answer-dock-inner { gap: 6px; }
+  .answer-dock .dock-next { min-width: 110px; }
+  .answer-dock .button { padding-inline: 8px; }
+}
