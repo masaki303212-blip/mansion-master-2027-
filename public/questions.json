@@ -1,0 +1,958 @@
+[
+  {
+    "id": "m2026-1",
+    "topic": "law",
+    "prompt": "敷地利用権を持たない区分所有者に対して、専有部分の収去請求権者が区分所有権の売渡しを請求する際、集会の決議は必要か。",
+    "options": [
+      "全会一致が必要",
+      "必要ない",
+      "議決権の過半数が必要",
+      "議決権の4分の3が必要"
+    ],
+    "answer": 1,
+    "explanation": "区分所有法10条は、専有部分の収去を請求できる者に対して時価での売渡請求を認めており、集会の決議を要件としていません。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 1
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "m2026-2",
+    "topic": "law",
+    "prompt": "区分所有法上の国内管理人について、法定の権限として列挙されていないものはどれか。",
+    "options": [
+      "集会での議決権行使",
+      "集会決議に基づく債務の弁済",
+      "管理者への集会招集請求",
+      "性質を変えない範囲での専有部分の利用"
+    ],
+    "answer": 2,
+    "explanation": "国内管理人の法定権限には、議決権行使や集会決議に基づく債務の弁済などが含まれます。管理者への集会招集請求は列挙されていません。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 2
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "m2026-3",
+    "topic": "law",
+    "prompt": "所在等不明区分所有者について、裁判所が集会決議から除外する裁判をした。管理費用の支払義務はどうなるか。",
+    "options": [
+      "義務の半分が消滅する",
+      "裁判と同時に消滅する",
+      "他の区分所有者に当然に移転する",
+      "支払義務は存続する"
+    ],
+    "answer": 3,
+    "explanation": "区分所有法の除外制度は、集会での決議を可能にする手続です。除外されても、管理費用の支払義務がなくなることはありません。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 3
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "m2026-4",
+    "topic": "law",
+    "prompt": "相続開始後間もなく、遺産分割前の住戸を共同相続人が分けるには、原則としてどの手続を使うか。",
+    "options": [
+      "遺産分割手続",
+      "通常の共有物分割訴訟",
+      "管理組合の総会決議",
+      "区分所有者集会による競売請求"
+    ],
+    "answer": 0,
+    "explanation": "相続財産の共有状態は、原則として遺産分割で解消します。民法258条の2には相続開始から10年を経過した場合に関する例外があります。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 4
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "m2026-36",
+    "topic": "building",
+    "prompt": "建築基準法12条の定期報告の対象となる昇降機の検査を担当できる資格はどれか。",
+    "options": [
+      "宅地建物取引士",
+      "昇降機等検査員",
+      "管理業務主任者",
+      "防火管理者"
+    ],
+    "answer": 1,
+    "explanation": "昇降機の定期検査は一級建築士、二級建築士または昇降機等検査員が行います。建築物の定期調査と資格区分を区別します。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 36
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "m2026-37",
+    "topic": "building",
+    "prompt": "コンクリートの中性化を説明したものはどれか。",
+    "options": [
+      "酸性成分が増えてアルカリ性が高まる",
+      "骨材が水分を吸って常に膨張する",
+      "二酸化炭素などによりアルカリ性が低下する",
+      "凍結だけで表面が剥がれる"
+    ],
+    "answer": 2,
+    "explanation": "空気中の二酸化炭素などの作用でコンクリートのアルカリ性が低下する現象です。中性化が鉄筋近くまで進むと、鉄筋が腐食しやすくなります。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 37
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "m2026-38",
+    "topic": "building",
+    "prompt": "ルーフドレンの役割として適切なものはどれか。",
+    "options": [
+      "給水管の空気を抜く",
+      "室内の湿度を計測する",
+      "外壁のひび割れを塞ぐ",
+      "屋上やバルコニーの雨水を排水管へ導く"
+    ],
+    "answer": 3,
+    "explanation": "ルーフドレンは雨水を集めて排水管に流す排水口です。排水口の詰まりなどに備えるオーバーフロー管とは役割が異なります。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 38
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "m2026-39",
+    "topic": "account",
+    "prompt": "いま5,000万円と見込む工事費が毎年2％上昇するとき、5年後はいくらに最も近いか。",
+    "options": [
+      "5,520万円",
+      "5,100万円",
+      "5,500万円",
+      "5,000万円"
+    ],
+    "answer": 0,
+    "explanation": "毎年、前年の価格に1.02を掛けます。5,000万円×1.02の5乗は約5,520万円です。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 39
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "m2026-40",
+    "topic": "building",
+    "prompt": "建築基準法が建築物について定める基準は、どのように位置づけられるか。",
+    "options": [
+      "敷地・構造・設備・用途に関する最低の基準",
+      "任意の推奨水準",
+      "中古住宅にだけ適用される基準",
+      "管理組合内部だけの基準"
+    ],
+    "answer": 0,
+    "explanation": "建築基準法1条は、建築物の敷地、構造、設備および用途に関する最低の基準を定めるとしています。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 40
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "m2026-41",
+    "topic": "building",
+    "prompt": "高炉スラグや鉱物などを溶融し、繊維状にした断熱・吸音材はどれか。",
+    "options": [
+      "グラスウール",
+      "ロックウール",
+      "石こうボード",
+      "押出法ポリスチレンフォーム"
+    ],
+    "answer": 1,
+    "explanation": "高炉スラグや鉱物を原料にするのはロックウールです。グラスウールはガラスを繊維状に加工したものです。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 41
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "m2026-42",
+    "topic": "building",
+    "prompt": "マンションの設備に当たるものはどれか。",
+    "options": [
+      "平面駐車場の舗装",
+      "別棟の集会室そのもの",
+      "テレビ共同受信設備",
+      "敷地の境界線"
+    ],
+    "answer": 2,
+    "explanation": "マンションの設備には、給排水や換気のほか、テレビ共同受信設備、受変電設備、通信設備などがあります。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 42
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "m2026-43",
+    "topic": "building",
+    "prompt": "飲料用受水槽の迂回壁には、どのような目的があるか。",
+    "options": [
+      "槽外への漏水を促す",
+      "ポンプの消費電力を計測する",
+      "配管に空気を取り込む",
+      "水の流れを整えて滞留を防ぐ"
+    ],
+    "answer": 3,
+    "explanation": "流入口から流出口への短絡や水の滞留を防ぐため、槽内の水が全体を循環するように迂回壁などを設けます。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 43
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "m2026-44",
+    "topic": "building",
+    "prompt": "雨水排水ますの底部に設け、砂などを沈殿させる部分を何というか。",
+    "options": [
+      "泥だめ",
+      "インバート",
+      "逆止弁",
+      "通気立て管"
+    ],
+    "answer": 0,
+    "explanation": "雨水ますの底には泥だめを設けます。インバートは汚水ますの底で汚水を円滑に流す溝です。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 44
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "m2026-45",
+    "topic": "building",
+    "prompt": "家庭用燃料電池の一般的な発電の仕組みはどれか。",
+    "options": [
+      "水を電気分解するだけで発電する",
+      "ガスなどから得た水素を空気中の酸素と反応させる",
+      "貯水槽の水圧で発電する",
+      "冷媒の膨張だけで発電する"
+    ],
+    "answer": 1,
+    "explanation": "都市ガスなどから取り出した水素と酸素を電気化学的に反応させて発電し、排熱は給湯などに利用します。",
+    "source": {
+      "exam": "マンション管理士",
+      "year": 2026,
+      "label": "令和8年度",
+      "agency": "公益財団法人マンション管理センター",
+      "url": "https://www.mankan.org/pdf/R8_shiken.pdf",
+      "answers": "https://www.mankan.org/pdf/R8_answer.pdf",
+      "asOf": "2026-04-01",
+      "number": 45
+    },
+    "status": "current",
+    "asOf": "2026-04-01"
+  },
+  {
+    "id": "k2025-1",
+    "topic": "law",
+    "prompt": "相続放棄時に相続財産を現に占有する人が、相続人等に引き渡すまで負う保存の注意義務はどれか。",
+    "options": [
+      "常に善良な管理者の注意",
+      "故意の場合に限る注意",
+      "自己の財産におけるのと同一の注意",
+      "結果を保証する義務"
+    ],
+    "answer": 2,
+    "explanation": "民法940条1項は、放棄時に現に占有している相続財産を引き渡すまで、自己の財産と同一の注意で保存するよう定めています。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 1
+    },
+    "status": "historical",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "k2025-2",
+    "topic": "law",
+    "prompt": "民法上、受任者と受寄者が第三者に事務処理や保管を行わせることができる典型的な場合はどれか。",
+    "options": [
+      "無償契約である場合は常に可能",
+      "契約が口頭である場合に限る",
+      "委任と寄託のどちらでも一切不可",
+      "相手方の承諾またはやむを得ない事由がある場合"
+    ],
+    "answer": 3,
+    "explanation": "民法644条の2と658条は、相手方の許諾・承諾や、やむを得ない事由があるときの第三者への委託を認めています。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 2
+    },
+    "status": "historical",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "k2025-13",
+    "topic": "building",
+    "prompt": "建築基準法の昇降機定期検査を、資格者証に基づいて行う専門資格はどれか。",
+    "options": [
+      "建築設備検査員",
+      "昇降機等検査員",
+      "特定建築物調査員",
+      "消防設備点検資格者"
+    ],
+    "answer": 1,
+    "explanation": "昇降機等検査員と建築設備検査員は資格区分が異なります。昇降機のほか、一級・二級建築士にも検査資格があります。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 13
+    },
+    "status": "current",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "k2025-14",
+    "topic": "building",
+    "prompt": "防火管理者の選任が必要な共同住宅で、消防計画の作成を担うのは誰か。",
+    "options": [
+      "所轄消防署長",
+      "すべての居住者",
+      "選任された防火管理者",
+      "建築確認を行った建築主事"
+    ],
+    "answer": 2,
+    "explanation": "管理権原者は防火管理者を選任して届け出ます。消防計画の作成などの業務は防火管理者に行わせます。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 14
+    },
+    "status": "current",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "k2025-15",
+    "topic": "building",
+    "prompt": "高さ31メートルを超える共同住宅で用いるカーテンについて、消防法上求められるのはどれか。",
+    "options": [
+      "所定の耐水性能",
+      "すべて遮光1級",
+      "金属製であること",
+      "所定の防炎性能"
+    ],
+    "answer": 3,
+    "explanation": "高層建築物で使用するカーテンなどの防炎対象物品には、政令で定める基準以上の防炎性能が求められます。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 15
+    },
+    "status": "current",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "k2025-16",
+    "topic": "building",
+    "prompt": "コンクリートの微細なひび割れをシール工法で補修する主な目的はどれか。",
+    "options": [
+      "防水性や耐久性の向上",
+      "コンクリートの打ち直し",
+      "鉄筋量の増加",
+      "躯体の重量軽減"
+    ],
+    "answer": 0,
+    "explanation": "シール工法では微細なひび割れの上に塗膜をつくり、防水性や耐久性を向上させます。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 16
+    },
+    "status": "current",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "k2025-17",
+    "topic": "building",
+    "prompt": "凍結融解によってコンクリートの表面が薄片状に剥がれる劣化現象はどれか。",
+    "options": [
+      "白華",
+      "スケーリング",
+      "中性化",
+      "乾燥収縮"
+    ],
+    "answer": 1,
+    "explanation": "水の凍結・融解が繰り返されると、コンクリート表面が薄片状に剥がれることがあります。これがスケーリングです。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 17
+    },
+    "status": "current",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "k2025-18",
+    "topic": "building",
+    "prompt": "一般的な排水横管の最小勾配は、管径が大きいほどどう設定できるか。",
+    "options": [
+      "大きくする必要がある",
+      "管径に関係なく必ず同じ",
+      "小さくできる",
+      "必ず水平にする"
+    ],
+    "answer": 2,
+    "explanation": "一般に管径が大きいほど緩い最小勾配が認められます。汚物を滞留させないため、所定の最低勾配を確保します。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 18
+    },
+    "status": "current",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "k2025-19",
+    "topic": "building",
+    "prompt": "阻集器を兼ねない排水トラップについて、建築基準法に基づく封水の深さはどれか。",
+    "options": [
+      "1cm以上2cm以下",
+      "10cmを超え20cm以下",
+      "20cm以上",
+      "5cm以上10cm以下"
+    ],
+    "answer": 3,
+    "explanation": "排水トラップは封水で臭気などの逆流を防ぎます。阻集器を兼ねない場合の封水深は5cm以上10cm以下です。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 19
+    },
+    "status": "current",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "k2025-20",
+    "topic": "management",
+    "prompt": "長期修繕計画の見直しについて、ガイドラインの考え方に合うものはどれか。",
+    "options": [
+      "作成後は見直さない",
+      "工事の開始日を必ず確定させる",
+      "毎月見直すことが法定されている",
+      "5年程度ごとに見直すことを前提とする"
+    ],
+    "answer": 3,
+    "explanation": "長期修繕計画は工事の詳細を確定するものではありません。一定期間（5年程度）ごとに見直し、工事は実施前の調査・診断に基づいて判断します。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 20
+    },
+    "status": "current",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "k2025-21",
+    "topic": "management",
+    "prompt": "既存マンションで推定修繕工事の単価を設定する際、何を参考にできるか。",
+    "options": [
+      "過去の計画修繕工事の契約実績",
+      "役員の通勤時間",
+      "管理会社の設立年",
+      "区分所有者の平均年齢"
+    ],
+    "answer": 0,
+    "explanation": "長期修繕計画作成ガイドラインは、過去の修繕工事の契約実績などを参考にし、単価の設定根拠や構成を明示するとしています。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 21
+    },
+    "status": "current",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "k2025-22",
+    "topic": "management",
+    "prompt": "区分所有者が負担する修繕積立金の額の根拠として、長期修繕計画に明示するものはどれか。",
+    "options": [
+      "過去の理事選任記録",
+      "将来の修繕・改修工事の内容など",
+      "各住戸の売買価格",
+      "管理員の通勤経路"
+    ],
+    "answer": 1,
+    "explanation": "長期修繕計画には、修繕積立金の使途となる将来の修繕・改修工事の内容などを明示します。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 22
+    },
+    "status": "current",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "k2025-23",
+    "topic": "management",
+    "prompt": "長期修繕計画の計画期間は、ガイドラインでどのように設定するか。",
+    "options": [
+      "25年で大規模修繕を1回含む",
+      "20年以上なら回数は問わない",
+      "30年以上で大規模修繕を2回以上含む",
+      "毎年1年分のみ作る"
+    ],
+    "answer": 2,
+    "explanation": "長期修繕計画作成ガイドラインでは、新築・既存とも30年以上で大規模修繕工事が2回以上含まれる期間を設定します。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 23
+    },
+    "status": "current",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "k2025-32",
+    "topic": "management",
+    "prompt": "標準管理規約（単棟型）上、共用部分に当たる窓ガラス等の性能向上工事は、原則として誰が実施するか。",
+    "options": [
+      "各区分所有者が制限なく個別に",
+      "必ず自治体",
+      "管理組合",
+      "必ず工事を行った建設会社"
+    ],
+    "answer": 2,
+    "explanation": "防犯・防音・断熱などの性能向上に資する開口部の改良工事は、原則として管理組合が計画修繕として実施します。個別施工には規約に沿った手続が必要です。",
+    "source": {
+      "exam": "管理業務主任者",
+      "year": 2025,
+      "label": "令和7年度",
+      "agency": "一般社団法人マンション管理業協会",
+      "url": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_01.pdf",
+      "answers": "https://www.kanrikyo.or.jp/kanri/shiken_r07/pdf/mondai_011.pdf",
+      "asOf": "2025-04-01",
+      "number": 32
+    },
+    "status": "current",
+    "asOf": "2025-04-01"
+  },
+  {
+    "id": "original-1",
+    "topic": "law",
+    "prompt": "区分所有者全員で構成する団体は、どのように成立するか。",
+    "options": [
+      "法人登記をした場合に限り構成される",
+      "住戸の過半数が管理会社と契約したときに構成される",
+      "自治体の認可が必要",
+      "区分所有関係が成立すれば法律上当然に構成される"
+    ],
+    "answer": 3,
+    "explanation": "区分所有法3条により、区分所有者全員で建物・敷地・附属施設の管理を行う団体を構成します。法人化には別の手続が必要です。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-2",
+    "topic": "law",
+    "prompt": "複数人で一つの専有部分を共有している場合、集会で議決権を行使するにはどうするか。",
+    "options": [
+      "議決権を行使すべき者を一人定める",
+      "共有者の全員が個別に議決権を行使する",
+      "理事長が必ず代理する",
+      "共有者には議決権がない"
+    ],
+    "answer": 0,
+    "explanation": "区分所有法40条により、共有者は議決権を行使すべき者を一人定めます。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-3",
+    "topic": "law",
+    "prompt": "構造上、複数の専有部分に通じる共用廊下の扱いはどれか。",
+    "options": [
+      "必ず規約共用部分である",
+      "法定共用部分である",
+      "各住戸の専有部分である",
+      "管理会社の所有物である"
+    ],
+    "answer": 1,
+    "explanation": "区分所有法4条1項により、複数の専有部分に通じる廊下など、構造上共用に供されるべき建物部分は専有部分にはなりません。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-4",
+    "topic": "law",
+    "prompt": "区分所有者の専有部分と敷地利用権について、原則として適切なものはどれか。",
+    "options": [
+      "敷地利用権だけ常に自由に売れる",
+      "専有部分と敷地利用権は別の所有者でなければならない",
+      "分離して処分できない",
+      "管理会社の許可だけで分離できる"
+    ],
+    "answer": 2,
+    "explanation": "区分所有法22条は、専有部分とこれに係る敷地利用権の分離処分を原則として禁止しています。規約で別段の定めをする場合には例外があります。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-5",
+    "topic": "management",
+    "prompt": "各マンションが管理規約を作る際の「マンション標準管理規約」の位置づけはどれか。",
+    "options": [
+      "そのまま全マンションに適用される法律",
+      "管理会社が定める自治体条例",
+      "区分所有法の適用を全面的に排除する契約",
+      "国土交通省が示すひな型"
+    ],
+    "answer": 3,
+    "explanation": "標準管理規約は、各マンションの管理規約策定・改定に使うひな型です。具体的な適用関係は、それぞれの規約と法令で確認します。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-6",
+    "topic": "management",
+    "prompt": "管理組合が管理会社へ一部の業務を委託した。委託業務の範囲を確認する際、最初に参照するものはどれか。",
+    "options": [
+      "締結した管理委託契約書",
+      "他のマンションの掲示板",
+      "管理会社の広告",
+      "施工会社の決算書"
+    ],
+    "answer": 0,
+    "explanation": "委託の範囲、頻度、費用などは当該組合が締結した管理委託契約書や仕様書で確認します。標準管理委託契約書は作成時のひな型です。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-7",
+    "topic": "management",
+    "prompt": "長期修繕計画の見直し直前、工事価格が大きく上昇している。まず確認する内容として適切なものはどれか。",
+    "options": [
+      "理事会の議事録の文字サイズ",
+      "最新の工事費見込みと積立金収支の推計",
+      "近隣建物の看板の数",
+      "住戸の郵便番号の変更有無"
+    ],
+    "answer": 1,
+    "explanation": "工事費見込みを更新し、修繕積立金の残高推移や予定工事を実行できるかを確認します。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-8",
+    "topic": "management",
+    "prompt": "修繕積立金の均等積立方式の説明として適切なものはどれか。",
+    "options": [
+      "毎年必ず2倍にする方式",
+      "工事の直前に全額を集める方式",
+      "計画期間にわたり一定額を積み立てる考え方",
+      "管理費との区分を廃止する方式"
+    ],
+    "answer": 2,
+    "explanation": "均等積立方式は、計画期間中に必要な修繕費を見込み、期間内の修繕積立金を原則として均等に設定する方式です。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-9",
+    "topic": "account",
+    "prompt": "発生主義で3月分の電気料金を処理する。会計年度は3月末で終わり、支払は4月である。3月末の処理はどれか。",
+    "options": [
+      "翌年度まで費用を計上しない",
+      "当年度に収入を計上する",
+      "前払費用へ振り替える",
+      "当年度の費用と未払費用を計上する"
+    ],
+    "answer": 3,
+    "explanation": "発生主義では、電気を使用した3月に費用が発生します。支払前なら未払費用を認識します。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-10",
+    "topic": "account",
+    "prompt": "3月末決算で、4月分の管理費を3月に先に受領した。一般的な期末処理はどれか。",
+    "options": [
+      "当年度の未収金として資産に計上",
+      "当年度の修繕費として処理",
+      "当年度の固定資産として処理",
+      "前受金として負債に計上"
+    ],
+    "answer": 3,
+    "explanation": "翌年度分として受領した管理費は前受金です。対象となる翌年度で収入に振り替えます。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-11",
+    "topic": "account",
+    "prompt": "管理費の未収金をすでに計上している。その後、滞納者から全額が普通預金口座に入金された。仕訳はどれか。",
+    "options": [
+      "借方は普通預金、貸方は未収金",
+      "借方は未収金、貸方は普通預金",
+      "借方は普通預金、貸方は管理費収入",
+      "借方は管理費収入、貸方は未収金"
+    ],
+    "answer": 0,
+    "explanation": "すでに計上した未収金を回収するので、普通預金を増やし未収金を減らします。収入の二重計上を避けます。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-12",
+    "topic": "account",
+    "prompt": "3,600万円の工事に向け、利息等を考慮せず5年間で均等に積み立てる。年間の必要額はいくらか。",
+    "options": [
+      "600万円",
+      "720万円",
+      "1,800万円",
+      "3,600万円"
+    ],
+    "answer": 1,
+    "explanation": "総額3,600万円を5年間で割ると、年間720万円です。月額総額はさらに12で割って60万円になります。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-13",
+    "topic": "building",
+    "prompt": "排水トラップの封水が蒸発すると起こりやすいのはどれか。",
+    "options": [
+      "給水圧が必ず高くなる",
+      "屋上の雨水が蒸発しなくなる",
+      "排水管の臭気が室内に上がる",
+      "分電盤が作動する"
+    ],
+    "answer": 2,
+    "explanation": "封水は水の栓として臭気や虫の侵入を防ぎます。長期間使わない器具では蒸発による封水切れが起きることがあります。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-14",
+    "topic": "building",
+    "prompt": "外壁タイルの浮きを現地で確認する方法として一般的なものはどれか。",
+    "options": [
+      "換気扇の消費電力を測る",
+      "断水試験をする",
+      "室内の照度を測る",
+      "打診して音の違いを調べる"
+    ],
+    "answer": 3,
+    "explanation": "打診ではタイル表面を打診棒などでたたき、音の違いから下地との付着状態を確認します。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-15",
+    "topic": "building",
+    "prompt": "受水槽を設けず、増圧ポンプで水道本管から各住戸に給水する方式はどれか。",
+    "options": [
+      "直結増圧方式",
+      "高置水槽方式",
+      "受水槽加圧給水方式",
+      "自然循環方式"
+    ],
+    "answer": 0,
+    "explanation": "直結増圧方式では水道本管に直結し、増圧ポンプで必要な水圧を確保します。導入条件は水道事業者などに確認します。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  },
+  {
+    "id": "original-16",
+    "topic": "building",
+    "prompt": "躯体の地震時の変形を吸収するため、建物の構造体を分離した部分をまたいで設ける部材はどれか。",
+    "options": [
+      "ルーフドレン",
+      "エキスパンションジョイント",
+      "サーモスタット",
+      "排水トラップ"
+    ],
+    "answer": 1,
+    "explanation": "エキスパンションジョイントは、分離された建物部分の相対変位を吸収し、接合箇所の損傷を抑えます。",
+    "source": null,
+    "status": "current",
+    "asOf": "2026-12-09"
+  }
+]

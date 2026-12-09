@@ -1,0 +1,12 @@
+{
+  "name":"mansion-master-2027",
+  "version":"1.0.0",
+  "private":true,
+  "type":"module",
+  "scripts": {
+    "start":"python3 -m http.server 3000 --bind 0.0.0.0 --directory public",
+    "build":"node scripts/build-bank.mjs",
+    "seed:generate":"node scripts/build-bank.mjs --seed",
+    "test":"node --test test/game.test.js"
+  }
+}

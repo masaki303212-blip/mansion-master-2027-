@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "マンションマスター 2027",
+  "short_name": "マンションマスター",
+  "description": "マンション管理士・管理業務主任者のダブル合格を目指す学習ゲーム",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f7fc",
+  "theme_color": "#f8f7fc",
+  "icons": [
+    {"src":"/assets/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"/assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}
