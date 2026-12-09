@@ -728,9 +728,6 @@ document.addEventListener('click', event => {
       const outcome = active.outcomes[q.id];
       const damagingHit = active.mode === 'boss' && outcome.correct && Object.values(active.outcomes).filter(result => result.correct).length <= 4;
       animateAnswer({ ...outcome, combo: state.combo, boss: damagingHit, leveled: level(state) > previousLevel }, state.sound);
-      const bonuses = [];
-      if (outcome.bonusGems) bonuses.push('コンボ報酬 +' + outcome.bonusGems + 'ジェム');
-      if (bonuses.length) notify(bonuses.join(' · '));
       if (damagingHit) main.querySelector('.battle-scene')?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
       else if (!outcome.correct) {
         main.querySelector('.explanation')?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
